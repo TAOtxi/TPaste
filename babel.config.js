@@ -1,0 +1,12 @@
+module.exports = {
+    plugins: [
+        [
+            'import',
+            {
+                libraryName: '@icon-park/vue-next',
+                libraryDirectory: 'es/icons',
+                camel2DashComponentName: false
+            }
+        ]
+    ]
+}
