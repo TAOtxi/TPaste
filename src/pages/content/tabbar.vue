@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import DataApplication from '@/utils/data';
-import { ref, onMounted, useTemplateRef, nextTick } from 'vue'
+import { ref, inject, onMounted, useTemplateRef, nextTick } from 'vue'
 
-const props = defineProps({
-    tabFontSize: {
-        type: String,
-        required: true
-    }
-})
+const commonStyle = inject('commonStyle') as {
+    fontSize: string,
+}
+
 const dataApplication = defineModel<DataApplication>('dataApplication', { required: true })
 const currentIndex = defineModel<number>('currentIndex', { required: true })
 
@@ -49,9 +47,9 @@ onMounted(() => {
 </script>
 
 <template>
-    <ul id="tabbar" class="tabbar" @wheel="selectTab($event.deltaY)" ref="tabbar">
+    <ul id="tabbar" class="tabbar" @wheel="selectTab($event.deltaY)" ref="tabbar" tabindex="-1">
         <li v-for="(item, index) in dataApplication.data" :key="item.tagId" @click="currentIndex = index"
-            :style="{ fontSize: props.tabFontSize }" :class="{ active: currentIndex === index }" tabindex="0"
+            :style="{ fontSize: commonStyle.fontSize }" :class="{ active: currentIndex === index }"
             @keydown.enter="currentIndex = index">
             {{ item.tag }}
         </li>
@@ -73,11 +71,6 @@ onMounted(() => {
 
     li {
         padding: 0 10px;
-    }
-
-    li:focus {
-        background-color: #E8E9EA;
-        outline: none;
     }
 
     li:hover {

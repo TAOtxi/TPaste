@@ -1,139 +1,178 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, inject, computed } from 'vue'
+import { Right } from '@icon-park/vue-next'
+import { MenuItem, type MenuItemInterface, isMenuItemArray } from '@/common/model'
 
-
-interface MenuItem {
-    name: string
-    key?: string
-    icon?: string
-    handler?: () => void
-    disabled?: boolean
-    subMenu?: MenuItem[]
-    isSubMenu?: boolean
+const commonStyle = inject('commonStyle') as {
+    borderRadius: string
 }
 
-const menuData = ref<MenuItem[][]>([
-    [{
-        name: '新建文件',
-        handler: () => {
-            console.log('新建文件')
-        },
+const props = defineProps({
+    menuWidth: {
+        type: String,
+        default: '150px'
     },
-    {
-        name: '打开文件夹',
-        handler: () => {
-            console.log('打开文件夹')
-        },
-    },
-    {
-        name: '保存',
-        handler: () => {
-            console.log('保存')
-        },
+    data: {
+        type: [Array<Array<MenuItemInterface>>, Array<MenuItemInterface>],
+        default: () => []
     }
-    ], [{
-        name: '剪切',
-        handler: () => {
-            console.log('剪切')
-        },
-    }, {
-        name: '复制',
-        handler: () => {
-            console.log('复制')
-        },
-    }, {
-        name: '粘贴',
-        handler: () => {
-            console.log('粘贴')
-        },
-    }], [{
-        name: '搜索',
-        handler: () => {
-            console.log('搜索')
-        },
-    }, {
-        name: '设置',
-        handler: () => {
-            console.log('设置')
-        },
-    }], [{
-        name: '删除',
-        handler: () => {
-            console.log('删除')
-        },
-    }]
-])
+})
 
-function check(menu: MenuItem[]) {
-    menu.forEach(item => {
-        if (item.subMenu !== undefined) {
-            item.isSubMenu = true
-            check(item.subMenu)
-        }
-        else {
-            item.isSubMenu = false
-        }
-        if (item.disabled === undefined) {
-            item.disabled = false
-        }
-        if (item.handler === undefined) {
-            item.handler = () => { }
-        }
-        if (item.icon === undefined) {
-            item.icon = '../assets/images/inner-shadow-right.svg'
-        }
-    })
+const active = defineModel('active', {
+    type: Boolean,
+    default: false
+})
+
+const menu = computed(() => {
+    if (isMenuItemArray(props.data)) {
+        return [props.data.map(item => new MenuItem(item))]
+    }
+    return props.data.map(block =>
+        block.map(item => new MenuItem(item))
+    )
+})
+
+function handleClick(e: MouseEvent, item: MenuItem) {
+    if (item.disabled || item.isSubMenu) {
+        e.stopPropagation()
+        return
+    }
+    item.handler?.()
+    active.value = false
+}
+
+const pos = ref({
+    x: 0,
+    y: 0
+})
+
+function handleMouseEnter(e: MouseEvent, item: MenuItem) {
+    if (item.disabled || !item.isSubMenu) {
+        return
+    }
+    const element = e.target as HTMLElement
+    pos.value.x = element.offsetWidth - 5
+    pos.value.y = element.offsetTop
 }
 
 onMounted(() => {
-    menuData.value.forEach(block => {
-        check(block)
-    });
+    console.log(menu.value)
 })
+
 </script>
 
 <template>
-    <ul class="contextMenu">
-        <slot>
-            <div v-for="block in menuData">
-                <li v-for="item in block">
-                    <img :src="item.icon" :alt="item.name">
-                    <span>{{ item.name }}</span>
-                </li>
-            </div>
-        </slot>
+    <ul :class="['contextMenu', { 'active': active }]" :style="{ width: props.menuWidth, ...commonStyle }" @click.stop>
+        <div class="block" v-for="block in menu">
+            <li v-for="item in block" @click="handleClick($event, item)" @mouseenter="handleMouseEnter($event, item)"
+                :class="{ disabled: item.disabled }">
+                <img class="icon" :src="item.icon">
+                <span class="text">{{ item.name }}</span>
+                <right class="c-center" theme="outline" :size="17" fill="#333" v-show="item.isSubMenu" />
+
+                <ul class="subMenu" v-show="item.isSubMenu && !item.disabled"
+                    :style="{ width: props.menuWidth, ...commonStyle, top: `${pos.y}px`, left: `${pos.x}px` }">
+                    <div class="block" v-for="subBlock in item.subMenu">
+                        <li v-for="subItem in subBlock" @click="handleClick($event, subItem)"
+                            :class="{ disabled: subItem.disabled }">
+                            <img class="icon" :src="subItem.icon">
+                            <span class="text">{{ subItem.name }}</span>
+                        </li>
+                    </div>
+                </ul>
+
+            </li>
+        </div>
     </ul>
 </template>
 
 <style lang="scss" scoped>
-.contextMenu {
-    position: absolute;
-    top: 150px;
-    left: 150px;
-    width: 150px;
-    border-radius: 8px;
-    box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.1);
+ul {
+    position: fixed;
     z-index: 999;
-    background-color: #fff;
+    background-color: #FDFCFC;
+    visibility: hidden;
     display: flex;
     flex-direction: column;
-    padding: 10px 0;
+    padding: 5px 0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 
-    div {
+    .block {
         width: 100%;
         display: flex;
         flex-direction: column;
+        cursor: default;
+
+        &:not(:last-child):after {
+            content: '';
+            width: 100%;
+            height: 1px;
+            margin: 6px 0;
+            background-color: #EEEEEE;
+        }
 
         li {
             width: 100%;
             height: 30px;
             display: flex;
             flex-direction: row;
+            column-gap: 10px;
             align-items: center;
             justify-content: flex-start;
-            padding: 0 10px;
+            padding: 0 15px;
             cursor: pointer;
+            font-size: 13px;
+
+            img.icon {
+                height: 15px;
+            }
+
+            span.text {
+                width: 70%;
+                text-overflow: ellipsis;
+                overflow: hidden;
+                text-wrap: nowrap;
+            }
+
+            &.disabled {
+                color: #B0B0B0;
+                cursor: default;
+                filter: brightness(0) invert(69%) sepia(0%) saturate(0%) hue-rotate(0deg);
+            }
+
+            &:hover:not(.disabled) {
+                background-color: #F0F0F0;
+
+                .subMenu {
+                    visibility: visible;
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+
+            .subMenu {
+                position: fixed;
+                top: 0;
+                opacity: 0;
+                left: 100%;
+                transition: all 0.12s ease;
+                transform-origin: top left;
+                transform: translateX(-10px);
+            }
         }
+    }
+}
+
+.contextMenu {
+    opacity: 0;
+    transition: transform 0.12s ease, opacity 0.12s ease, visibility 0.12s ease;
+    transform-origin: top left;
+    transform: scale(0.9);
+
+    &.active {
+        visibility: visible;
+        opacity: 1;
+        transform: scale(1);
     }
 }
 </style>

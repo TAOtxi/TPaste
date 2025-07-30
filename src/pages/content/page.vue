@@ -3,15 +3,10 @@ import { ref } from 'vue'
 import DataApplication from '@/utils/data'
 import content from '@/pages/content/content.vue'
 import tabbar from '@/pages/content/tabbar.vue'
-import { defineProps } from 'vue'
 
 const props = defineProps({
-    customStyle: {
+    homePageStyle: {
         type: Object,
-        required: true
-    },
-    tabFontSize: {
-        type: String,
         required: true
     }
 })
@@ -24,9 +19,9 @@ const currentIndex = defineModel<number>('currentIndex', { required: true })
 
 <template>
     <div>
-        <tabbar :tabFontSize="props.tabFontSize" v-model:currentIndex="currentIndex"
+        <tabbar v-model:currentIndex="currentIndex"
             v-model:dataApplication="dataApplication" />
-        <content :customStyle="props.customStyle" v-model:currentIndex="currentIndex"
+        <content v-model:currentIndex="currentIndex" :customStyle="props.homePageStyle"
             v-model:dataApplication="dataApplication" />
     </div>
 </template>

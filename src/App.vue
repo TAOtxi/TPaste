@@ -1,26 +1,26 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, provide } from 'vue'
 import DataApplication from '@/utils/data'
 import homePage from '@/pages/content/page.vue'
-import contextMenu from '@/components/contextMenu.vue'
 const dataApplication = new DataApplication()
 
 const commonStyle = ref({
     borderRadius: '8px',
     fontSize: '15px',
 })
+provide('commonStyle', commonStyle)
 const mainWindowStyle = ref({
+    borderRadius: commonStyle.value.borderRadius,
     width: '357px',
     height: '500px',
     backgroundColor: '#F1F1F1',
-    borderRadius: commonStyle.value.borderRadius
 })
 const homePageStyle = ref({
+    borderRadius: commonStyle.value.borderRadius,
     fontSize: '13px',
     padding: '10px',
     minHeight: '40px',
     maxHeight: '40px',
-    borderRadius: commonStyle.value.borderRadius
 })
 
 const currentIndex = ref(0)
@@ -49,13 +49,12 @@ watch(currentIndex, (newValue: number, oldValue: number) => {
 </script>
 
 <template>
-    <!-- <contextMenu></contextMenu> -->
-    <div class="center window" :style="mainWindowStyle">
+    <div id="window" class="center window" :style="mainWindowStyle" @contextmenu.prevent>
         <header>
             <span @wheel="changeHeight">𝑻-𝑷𝒂𝒔𝒕𝒆</span>
         </header>
         <homePage v-model:currentIndex="currentIndex" v-model:dataApplication="dataApplication"
-            :tabFontSize="commonStyle.fontSize" :customStyle="homePageStyle" />
+            :homePageStyle />
     </div>
 </template>
 
@@ -63,8 +62,8 @@ watch(currentIndex, (newValue: number, oldValue: number) => {
 @import '@/assets/main.css';
 
 .window {
-    box-shadow: 0 0 7px rgba(0, 0, 0, 0.5);
     padding: 10px 20px;
+    box-shadow: 0 0 7px rgba(0, 0, 0, 0.5);
 }
 
 header {

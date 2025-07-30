@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type DataApplication from '@/utils/data';
-import { ref, onMounted, computed, useTemplateRef } from 'vue'
+import { ref, onMounted, computed } from 'vue'
+import contextMenu from '@/components/contextMenu.vue'
+import { type MenuItemInterface } from '@/common/model'
 
 const props = defineProps({
     customStyle: {
@@ -8,6 +10,7 @@ const props = defineProps({
         required: true
     }
 })
+
 const dataApplication = defineModel<DataApplication>('dataApplication', { required: true })
 const currentIndex = defineModel<number>('currentIndex', { required: true })
 
@@ -19,15 +22,12 @@ const calcHeight = computed(() => {
 })
 
 async function dragstart(e: DragEvent, index: number) {
-    dragIndex = -1;
-    if (!e.altKey) {
-        e.dataTransfer?.setDragImage(new Image(), 0, 0);
-        return
-    }
+    // index: self
     dragIndex = index;
 }
 
 function dragenter(e: DragEvent, index: number) {
+    // index: target
     if (dragIndex === -1) {
         return
     }
@@ -48,6 +48,7 @@ function dragenter(e: DragEvent, index: number) {
 }
 
 function dragdrop(e: DragEvent, index: number) {
+    // index: target
     if (dragIndex === -1) {
         return
     }
@@ -76,18 +77,86 @@ function handleKeyBoard(e: KeyboardEvent) {
     }
 }
 
+const menu = ref<{
+    active: boolean
+    x: number
+    y: number
+    data: MenuItemInterface[][]
+}>({
+    active: false,
+    x: 0,
+    y: 0,
+    data: [
+        [
+            { name: '新建文件', handler: () => { console.log('新建文件') } },
+            {
+                name: '打开文件',
+                subMenu: [
+                    [{ name: '以 VSCode 打开' },
+                    { name: '以 Chrome 打开' },
+                    { name: '以 Firefox 打开' },
+                    { name: '以 Edge 打开' },], 
+                    [{ name: '以 terminal 打开' }]
+                ]
+            },
+            {
+                name: '保存',
+                subMenu: [
+                    { name: '保存到当前文件夹' },
+                    { name: '保存到桌面', handler: () => { console.log('保存到桌面') } }
+                ]
+            }
+        ], [
+            { name: '剪切' },
+            { name: '复制' },
+            { name: '粘贴' }
+        ], [
+            { name: '搜索' },
+            { name: '设置' }
+        ],
+        [
+            { name: '删除' }
+        ]
+    ]
+})
+function handleContextMenu(e: MouseEvent, index: number) {
+    menu.value.active = true
+    const windowElement = document.getElementById('window') as HTMLElement
+    const rect = windowElement.getBoundingClientRect()
+    menu.value.x = e.clientX - rect.left
+    menu.value.y = e.clientY - rect.top
+}
+let canDrag = ref<boolean>(false)
+
 onMounted(() => {
     const content = document.getElementById('content')
     const firstChild = content?.firstChild as HTMLElement
     firstChild?.focus()
+
+    document.addEventListener('click', (e) => {
+        menu.value.active = false
+    })
+    document.addEventListener('keydown', (e) => {
+        if (e.code === 'ControlLeft') {
+            canDrag.value = true
+        }
+    })
+    document.addEventListener('keyup', (e) => {
+        if (e.code === 'ControlLeft') {
+            canDrag.value = false
+        }
+    })
 })
 </script>
 
 <template>
+    <contextMenu v-model:active="menu.active" :data="menu.data" :style="{ left: `${menu.x}px`, top: `${menu.y}px` }">
+    </contextMenu>
     <TransitionGroup tag="ul" name="drag" class="content" id="content">
         <li v-for="(item, index) in dataApplication.data[currentIndex].items" :key="item.id" :style="props.customStyle"
-            tabindex="0" draggable="true" @dragenter.prevent="dragenter($event, index)" @dragover.prevent
-            @dragstart="dragstart($event, index)" @drop.prevent="dragdrop($event, index)" @keydown="handleKeyBoard">
+            tabindex="0" :draggable="canDrag" @dragenter.prevent="dragenter($event, index)" @dragover.prevent
+            @dragstart="dragstart($event, index)" @drop.prevent="dragdrop($event, index)" @keydown="handleKeyBoard"
+            @contextmenu.prevent="handleContextMenu($event, index)">
             <span :style="{ height: `${calcHeight}px` }">{{ item.text }}</span>
         </li>
     </TransitionGroup>
