@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type DataApplication from '@/utils/data';
-import { ref, onMounted, computed } from 'vue'
+import { getInstance } from '@/utils/data';
+import { ref, onMounted, computed, inject, onBeforeUnmount, type ComputedRef } from 'vue'
 import contextMenu from '@/components/contextMenu.vue'
 import { type MenuItemInterface } from '@/common/model'
 
@@ -8,29 +8,41 @@ const props = defineProps({
     customStyle: {
         type: Object,
         required: true
+    },
+    canDrag: {
+        type: Boolean,
+        default: false,
+        required: true
     }
 })
 
-const dataApplication = defineModel<DataApplication>('dataApplication', { required: true })
-const currentIndex = defineModel<number>('currentIndex', { required: true })
+const dataModel = getInstance()
 
-
-let dragIndex: number = -1
+// const currentIndex = ref(0)
+// provide('currentIndex', computed({
+//     get() {
+//         return currentIndex.value
+//     },
+//     set(value) {
+//         if (dataModel.checkTagIndexBounds(value)) {
+//             currentIndex.value = value
+//         }
+//     }
+// }))
+const currentIndex = inject('currentIndex') as ComputedRef<number>
 
 const calcHeight = computed(() => {
     return parseInt(props.customStyle.maxHeight) - 2 * parseInt(props.customStyle.padding)
 })
 
-async function dragstart(e: DragEvent, index: number) {
-    // index: self
-    dragIndex = index;
+async function dragstart(e: DragEvent, fromIndex: number) {
+    if (e.dataTransfer) {
+        e.dataTransfer.setData('text/plain', fromIndex.toString())
+    }
 }
 
-function dragenter(e: DragEvent, index: number) {
+function dragenter(e: DragEvent) {
     // index: target
-    if (dragIndex === -1) {
-        return
-    }
 
     // const container = document.getElementById('content-container')
     // if (container === null) {
@@ -47,12 +59,12 @@ function dragenter(e: DragEvent, index: number) {
     // }
 }
 
-function dragdrop(e: DragEvent, index: number) {
-    // index: target
-    if (dragIndex === -1) {
+function dragdrop(e: DragEvent, toIndex: number) {
+    if (e.dataTransfer === null) {
         return
     }
-    dataApplication.value.moveItem(currentIndex.value, dragIndex, index)
+    const fromIndex = parseInt(e.dataTransfer.getData('text/plain'))
+    dataModel.moveItem(currentIndex.value, fromIndex, toIndex)
 }
 
 function handleKeyBoard(e: KeyboardEvent) {
@@ -95,7 +107,7 @@ const menu = ref<{
                     [{ name: '以 VSCode 打开' },
                     { name: '以 Chrome 打开' },
                     { name: '以 Firefox 打开' },
-                    { name: '以 Edge 打开' },], 
+                    { name: '以 Edge 打开' },],
                     [{ name: '以 terminal 打开' }]
                 ]
             },
@@ -126,26 +138,21 @@ function handleContextMenu(e: MouseEvent, index: number) {
     menu.value.x = e.clientX - rect.left
     menu.value.y = e.clientY - rect.top
 }
-let canDrag = ref<boolean>(false)
+
+function hideMenu() {
+    menu.value.active = false
+}
 
 onMounted(() => {
     const content = document.getElementById('content')
     const firstChild = content?.firstChild as HTMLElement
     firstChild?.focus()
 
-    document.addEventListener('click', (e) => {
-        menu.value.active = false
-    })
-    document.addEventListener('keydown', (e) => {
-        if (e.code === 'ControlLeft') {
-            canDrag.value = true
-        }
-    })
-    document.addEventListener('keyup', (e) => {
-        if (e.code === 'ControlLeft') {
-            canDrag.value = false
-        }
-    })
+    document.addEventListener('click', hideMenu)
+})
+
+onBeforeUnmount(() => {
+    document.removeEventListener('click', hideMenu)
 })
 </script>
 
@@ -153,8 +160,8 @@ onMounted(() => {
     <contextMenu v-model:active="menu.active" :data="menu.data" :style="{ left: `${menu.x}px`, top: `${menu.y}px` }">
     </contextMenu>
     <TransitionGroup tag="ul" name="drag" class="content" id="content">
-        <li v-for="(item, index) in dataApplication.data[currentIndex].items" :key="item.id" :style="props.customStyle"
-            tabindex="0" :draggable="canDrag" @dragenter.prevent="dragenter($event, index)" @dragover.prevent
+        <li v-for="(item, index) in dataModel.getTag(currentIndex)?.items" :key="item.id" :style="props.customStyle"
+            tabindex="0" :draggable="props.canDrag" @dragenter.prevent="dragenter" @dragover.prevent
             @dragstart="dragstart($event, index)" @drop.prevent="dragdrop($event, index)" @keydown="handleKeyBoard"
             @contextmenu.prevent="handleContextMenu($event, index)">
             <span :style="{ height: `${calcHeight}px` }">{{ item.text }}</span>

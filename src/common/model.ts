@@ -1,4 +1,4 @@
-import { getIcon } from '@/utils/test'
+import { getRandomIcon } from '@/utils/test'
 
 export function isMenuItemArray(arr: any): arr is MenuItemInterface[] {
     return Array.isArray(arr) && (arr.length === 0 || 'name' in arr[0])
@@ -30,7 +30,7 @@ export class MenuItem {
 
     constructor(item: MenuItemInterface) {
         this.name = item.name
-        this.icon = item.icon ?? getIcon()
+        this.icon = item.icon ?? getRandomIcon()
         this.key = item.key ?? null
         this.handler = item.handler ?? null
         this.activeSubMenu = false

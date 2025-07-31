@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import DataApplication from '@/utils/data'
+import { ref, onMounted } from 'vue'
 import content from '@/pages/content/content.vue'
 import tabbar from '@/pages/content/tabbar.vue'
 
@@ -11,18 +10,27 @@ const props = defineProps({
     }
 })
 
-const dataApplication = defineModel<DataApplication>('dataApplication', { required: true })
-const currentIndex = defineModel<number>('currentIndex', { required: true })
+const canDrag = ref<boolean>(false)
 
+onMounted(() => {
+    document.addEventListener('keydown', (e) => {
+        if (e.code === 'ControlLeft') {
+            canDrag.value = true
+        }
+    })
+    document.addEventListener('keyup', (e) => {
+        if (e.code === 'ControlLeft') {
+            canDrag.value = false
+        }
+    })
+})
 </script>
 
 
 <template>
     <div>
-        <tabbar v-model:currentIndex="currentIndex"
-            v-model:dataApplication="dataApplication" />
-        <content v-model:currentIndex="currentIndex" :customStyle="props.homePageStyle"
-            v-model:dataApplication="dataApplication" />
+        <tabbar :canDrag />
+        <content :canDrag :customStyle="props.homePageStyle" />
     </div>
 </template>
 

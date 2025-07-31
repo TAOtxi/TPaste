@@ -56,7 +56,7 @@ function handleMouseEnter(e: MouseEvent, item: MenuItem) {
 }
 
 onMounted(() => {
-    console.log(menu.value)
+    //console.log(menu.value)
 })
 
 </script>
@@ -90,6 +90,7 @@ onMounted(() => {
 ul {
     position: fixed;
     z-index: 999;
+    pointer-events: none;
     background-color: #FDFCFC;
     visibility: hidden;
     display: flex;
@@ -147,6 +148,7 @@ ul {
                     visibility: visible;
                     opacity: 1;
                     transform: translateX(0);
+                    pointer-events: auto;
                 }
             }
 
@@ -173,6 +175,7 @@ ul {
         visibility: visible;
         opacity: 1;
         transform: scale(1);
+        pointer-events: auto;
     }
 }
 </style>

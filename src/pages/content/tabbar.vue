@@ -1,25 +1,32 @@
 <script setup lang="ts">
-import DataApplication from '@/utils/data';
+import { getInstance } from '@/utils/data';
 import { ref, inject, onMounted, useTemplateRef, nextTick } from 'vue'
+import type { Ref } from 'vue'
 
 const commonStyle = inject('commonStyle') as {
     fontSize: string,
 }
 
-const dataApplication = defineModel<DataApplication>('dataApplication', { required: true })
-const currentIndex = defineModel<number>('currentIndex', { required: true })
+const dataModel = getInstance()
+const currentIndex = inject('currentIndex') as Ref<number>
 
-const tabbar = useTemplateRef<HTMLUListElement>('tabbar')
-
-async function selectTab(deltaY: number) {
+async function scrollToTab(deltaY: number = 0, index?: number) {
+    const beforeIndex = currentIndex.value
     if (deltaY > 0) {
         currentIndex.value++
     } else if (deltaY < 0) {
         currentIndex.value--
     }
+    if (index !== undefined) {
+        currentIndex.value = index
+    }
     await nextTick()
-    if (tabbar.value) {
-        const tab = tabbar.value.children[currentIndex.value] as HTMLElement
+    if (currentIndex.value === beforeIndex) {
+        return
+    }
+    const tabbar = document.getElementById('tabbar')
+    if (tabbar) {
+        const tab = tabbar.children[currentIndex.value] as HTMLElement
         tab.scrollIntoView({
             behavior: 'smooth',
             inline: 'center'
@@ -33,12 +40,24 @@ async function selectTab(deltaY: number) {
 function handleKeyBoard(e: KeyboardEvent) {
     if (e.key === 'ArrowRight') {
         e.preventDefault()
-        selectTab(1)
+        scrollToTab(1)
     }
     else if (e.key === 'ArrowLeft') {
         e.preventDefault()
-        selectTab(-1)
+        scrollToTab(-1)
     }
+}
+
+function drop(e: DragEvent, headIndex: number) {
+    if (e.dataTransfer === null) {
+        return
+    }
+    const itemIndex = parseInt(e.dataTransfer.getData('text/plain'))
+    const item = dataModel.deleteItem(currentIndex.value, itemIndex)
+    if (item) {
+        dataModel.addItem(headIndex, item.text)
+    }
+    scrollToTab(0, headIndex)
 }
 
 onMounted(() => {
@@ -47,10 +66,10 @@ onMounted(() => {
 </script>
 
 <template>
-    <ul id="tabbar" class="tabbar" @wheel="selectTab($event.deltaY)" ref="tabbar" tabindex="-1">
-        <li v-for="(item, index) in dataApplication.data" :key="item.tagId" @click="currentIndex = index"
-            :style="{ fontSize: commonStyle.fontSize }" :class="{ active: currentIndex === index }"
-            @keydown.enter="currentIndex = index">
+    <ul id="tabbar" class="tabbar" @wheel="scrollToTab($event.deltaY)" tabindex="-1">
+        <li v-for="(item, headIndex) in dataModel.getData()" :key="item.tagId" @click="scrollToTab(0, headIndex)"
+            :style="{ fontSize: commonStyle.fontSize }" :class="{ active: currentIndex === headIndex }"
+            @keydown.enter="scrollToTab(0, headIndex)" @dragover.prevent @drop.prevent="drop($event, headIndex)">
             {{ item.tag }}
         </li>
     </ul>

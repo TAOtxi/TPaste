@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { ref, watch, provide } from 'vue'
-import DataApplication from '@/utils/data'
+import { ref, provide, computed, onMounted } from 'vue'
+import { getInstance } from '@/utils/data'
 import homePage from '@/pages/content/page.vue'
-const dataApplication = new DataApplication()
+
+const dataModel = getInstance()
 
 const commonStyle = ref({
     borderRadius: '8px',
     fontSize: '15px',
 })
-provide('commonStyle', commonStyle)
+
 const mainWindowStyle = ref({
     borderRadius: commonStyle.value.borderRadius,
     width: '357px',
@@ -23,7 +24,19 @@ const homePageStyle = ref({
     maxHeight: '40px',
 })
 
+provide('commonStyle', computed(() => commonStyle.value))
+
 const currentIndex = ref(0)
+provide('currentIndex', computed({
+    get() {
+        return currentIndex.value
+    },
+    set(value) {
+        if (value >= 0 && value < dataModel.getTagLen()) {
+            currentIndex.value = value
+        }
+    }
+}))
 
 function changeHeight(e: WheelEvent) {
     homePageStyle.value.maxHeight = `${parseInt(homePageStyle.value.maxHeight) + e.deltaY * 0.05}px`
@@ -32,19 +45,7 @@ function changeHeight(e: WheelEvent) {
     }
 }
 
-watch(currentIndex, (newValue: number, oldValue: number) => {
-    if (newValue === oldValue) {
-        return
-    }
-    if (newValue < 0) {
-        currentIndex.value = 0
-        return
-    }
-    if (newValue > dataApplication.data.length - 1) {
-        currentIndex.value = dataApplication.data.length - 1
-        return
-    }
-    currentIndex.value = newValue
+onMounted(() => {
 })
 </script>
 
@@ -53,8 +54,7 @@ watch(currentIndex, (newValue: number, oldValue: number) => {
         <header>
             <span @wheel="changeHeight">𝑻-𝑷𝒂𝒔𝒕𝒆</span>
         </header>
-        <homePage v-model:currentIndex="currentIndex" v-model:dataApplication="dataApplication"
-            :homePageStyle />
+        <homePage :homePageStyle />
     </div>
 </template>
 
