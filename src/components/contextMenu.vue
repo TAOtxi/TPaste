@@ -136,9 +136,10 @@ ul {
             }
 
             &.disabled {
-                color: #B0B0B0;
+                // color: #B0B0B0;
                 cursor: default;
-                filter: brightness(0) invert(69%) sepia(0%) saturate(0%) hue-rotate(0deg);
+                opacity: 0.5;
+                // filter: brightness(0) invert(69%) sepia(0%) saturate(0%) hue-rotate(0deg);
             }
 
             &:hover:not(.disabled) {

@@ -1,18 +1,25 @@
 # T-Paste
+A clipboard software
 
-This template should help get you started developing with Vue 3 in Vite.
+## Feature
+- [x] 文本拖拽排序动画
+- [ ] 标签拖拽排序动画
+- [x] 右键菜单
+- [ ] 设置页面
+- [ ] 快捷键支持
+- [ ] 菜单功能
+- [ ] 复制文本
+- [ ] 粘贴文本
+- [ ] 复制图片
+- [ ] 粘贴图片
+- [ ] 复制文件
+- [ ] 粘贴文件
+- [ ] 自定义样式
+- [ ] 数据库存储
+- [ ] 数据库导入导出
 
-## Recommended IDE Setup
-
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
+## Bug
+- [ ] 拖拽文本到另一个标签后不能自动聚焦
 
 ## Project Setup
 

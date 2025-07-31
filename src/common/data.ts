@@ -321,6 +321,9 @@ class DataModel {
     }
 
     moveItem(tagIdx: number, fromItemIdx: number, toItemIdx: number) {
+        if (fromItemIdx === toItemIdx) {
+            return false;
+        }
         const itemList = this.getTag(tagIdx)?.items
         if (!itemList) {
             return false;

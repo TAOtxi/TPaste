@@ -10,32 +10,21 @@ const props = defineProps({
     }
 })
 
-const canDrag = ref<boolean>(false)
-
 onMounted(() => {
-    document.addEventListener('keydown', (e) => {
-        if (e.code === 'ControlLeft') {
-            canDrag.value = true
-        }
-    })
-    document.addEventListener('keyup', (e) => {
-        if (e.code === 'ControlLeft') {
-            canDrag.value = false
-        }
-    })
 })
 </script>
 
 
 <template>
     <div>
-        <tabbar :canDrag />
-        <content :canDrag :customStyle="props.homePageStyle" />
+        <tabbar />
+        <content :customStyle="props.homePageStyle" />
     </div>
 </template>
 
 <style lang="scss" scoped>
 div {
+    padding: 0 5px;
     height: calc(100% - 40px);
 }
 </style>

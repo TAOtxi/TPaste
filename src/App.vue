@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, provide, computed, onMounted } from 'vue'
-import { getInstance } from '@/utils/data'
+import { getInstance } from '@/common/data'
 import homePage from '@/pages/content/page.vue'
 
 const dataModel = getInstance()
@@ -62,7 +62,7 @@ onMounted(() => {
 @import '@/assets/main.css';
 
 .window {
-    padding: 10px 20px;
+    padding: 10px 0;
     box-shadow: 0 0 7px rgba(0, 0, 0, 0.5);
 }
 

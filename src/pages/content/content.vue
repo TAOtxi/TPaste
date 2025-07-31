@@ -1,49 +1,37 @@
 <script setup lang="ts">
-import { getInstance } from '@/utils/data';
-import { ref, onMounted, computed, inject, onBeforeUnmount, type ComputedRef } from 'vue'
+import { getInstance } from '@/common/data';
+import { ref, onMounted, computed, inject, onBeforeUnmount, type ComputedRef, nextTick } from 'vue'
 import contextMenu from '@/components/contextMenu.vue'
 import { type MenuItemInterface } from '@/common/model'
+import { isOutOfBoundFromEvent } from '@/utils/function'
 
 const props = defineProps({
     customStyle: {
         type: Object,
         required: true
-    },
-    canDrag: {
-        type: Boolean,
-        default: false,
-        required: true
     }
 })
 
 const dataModel = getInstance()
-
-// const currentIndex = ref(0)
-// provide('currentIndex', computed({
-//     get() {
-//         return currentIndex.value
-//     },
-//     set(value) {
-//         if (dataModel.checkTagIndexBounds(value)) {
-//             currentIndex.value = value
-//         }
-//     }
-// }))
 const currentIndex = inject('currentIndex') as ComputedRef<number>
 
 const calcHeight = computed(() => {
     return parseInt(props.customStyle.maxHeight) - 2 * parseInt(props.customStyle.padding)
 })
 
-async function dragstart(e: DragEvent, fromIndex: number) {
+function dragstart(e: DragEvent, fromIndex: number) {
     if (e.dataTransfer) {
-        e.dataTransfer.setData('text/plain', fromIndex.toString())
+        //e.dataTransfer.dropEffect = 'move'
+        e.dataTransfer.setData('itemIndex', fromIndex.toString())
+        e.dataTransfer.setData('from', 'content')
     }
 }
 
 function dragenter(e: DragEvent) {
-    // index: target
+    const enterElement = e.target as HTMLElement
+    enterElement.classList.add('drag-enter')
 
+    // TODO: create enter swap animation
     // const container = document.getElementById('content-container')
     // if (container === null) {
     //     return
@@ -59,12 +47,30 @@ function dragenter(e: DragEvent) {
     // }
 }
 
-function dragdrop(e: DragEvent, toIndex: number) {
+function dragleave(e: DragEvent) {
+    if (isOutOfBoundFromEvent(e)) {
+        const leaveElement = e.target as HTMLElement
+        leaveElement.classList.remove('drag-enter')
+    }
+}
+
+async function dragdrop(e: DragEvent, toIndex: number) {
     if (e.dataTransfer === null) {
         return
     }
-    const fromIndex = parseInt(e.dataTransfer.getData('text/plain'))
+    const dropTarget = e.currentTarget as HTMLElement
+    dropTarget.classList.remove('drag-enter')
+    const from = e.dataTransfer.getData('from')
+    if (from !== 'content') {
+        return
+    }
+
+    const fromIndex = parseInt(e.dataTransfer.getData('itemIndex'))
     dataModel.moveItem(currentIndex.value, fromIndex, toIndex)
+
+    await nextTick()
+    const dragElement = dropTarget.parentElement?.children[toIndex] as HTMLElement
+    dragElement.focus()
 }
 
 function handleKeyBoard(e: KeyboardEvent) {
@@ -131,6 +137,7 @@ const menu = ref<{
         ]
     ]
 })
+
 function handleContextMenu(e: MouseEvent, index: number) {
     menu.value.active = true
     const windowElement = document.getElementById('window') as HTMLElement
@@ -160,22 +167,21 @@ onBeforeUnmount(() => {
     <contextMenu v-model:active="menu.active" :data="menu.data" :style="{ left: `${menu.x}px`, top: `${menu.y}px` }">
     </contextMenu>
     <TransitionGroup tag="ul" name="drag" class="content" id="content">
-        <li v-for="(item, index) in dataModel.getTag(currentIndex)?.items" :key="item.id" :style="props.customStyle"
-            tabindex="0" :draggable="props.canDrag" @dragenter.prevent="dragenter" @dragover.prevent
-            @dragstart="dragstart($event, index)" @drop.prevent="dragdrop($event, index)" @keydown="handleKeyBoard"
-            @contextmenu.prevent="handleContextMenu($event, index)">
+        <li v-for="(item, itemIndex) in dataModel.getTag(currentIndex)?.items" :key="item.id" :style="props.customStyle"
+            tabindex="0" draggable="true" @dragenter.self.prevent="dragenter" @dragleave.self="dragleave"
+            @dragover.prevent @dragstart="dragstart($event, itemIndex)"
+            @drop.prevent="dragdrop($event, itemIndex)" @keydown="handleKeyBoard"
+            @contextmenu.prevent="handleContextMenu($event, itemIndex)">
             <span :style="{ height: `${calcHeight}px` }">{{ item.text }}</span>
         </li>
     </TransitionGroup>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 ul.content {
     height: calc(100% - 39px);
-    width: calc(100% + 15px);
-    padding-right: 15px;
-    padding-top: 5px;
-    padding-left: 3px;
+    width: 100%;
+    padding: 5px 15px;
     overflow-y: auto;
 
     li {
@@ -183,28 +189,28 @@ ul.content {
         background-color: white;
         box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.1);
         overflow: hidden;
-    }
 
-    li.drag:hover {
-        cursor: grab;
-    }
+        &:focus {
+            outline: 1px solid #055dff;
+        }
 
-    li:focus {
-        outline: 1px solid #055dff;
+        &:not(:last-child) {
+            margin-bottom: 10px;
+        }
+
+        &:hover {
+            cursor: pointer;
+        }
+
+        &.drag-enter {
+            outline: 1px dashed #055dff;
+        }
     }
 
     span {
         display: inline-block;
         overflow: hidden;
         color: #363636;
-    }
-
-    li:not(:last-child) {
-        margin-bottom: 10px;
-    }
-
-    li:hover {
-        cursor: pointer;
     }
 }
 
