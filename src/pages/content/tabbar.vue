@@ -1,14 +1,10 @@
 <script setup lang="ts">
-import { getInstance } from '@/common/data';
+import { getDataModelInstance } from '@/utils/data';
 import { ref, inject, onMounted, nextTick } from 'vue'
 import type { Ref } from 'vue'
 import { isOutOfBoundFromEvent } from '@/utils/function'
 
-const commonStyle = inject('commonStyle') as {
-    fontSize: string,
-}
-
-const dataModel = getInstance()
+const dataModel = getDataModelInstance()
 const currentIndex = inject('currentIndex') as Ref<number>
 
 async function scrollToTab(deltaY: number = 0, index?: number) {
@@ -33,6 +29,9 @@ async function scrollToTab(deltaY: number = 0, index?: number) {
             behavior: 'smooth',
             inline: 'center'
         })
+        const content = document.getElementById('content') as HTMLElement
+        const firstChild = content.firstElementChild as HTMLElement
+        firstChild?.focus()
     }
 }
 
@@ -59,7 +58,7 @@ function dragleave(e: DragEvent) {
     }
 }
 
-async function drop(e: DragEvent, headIndex: number) {
+function drop(e: DragEvent, headIndex: number) {
     if (e.dataTransfer === null) {
         return
     }
@@ -73,13 +72,7 @@ async function drop(e: DragEvent, headIndex: number) {
         if (item) {
             dataModel.addItem(headIndex, item.text)
         }
-        await scrollToTab(0, headIndex)
-        await nextTick()
-
-        const content = document.getElementById('content')
-        const dragElement = content?.children[itemIndex] as HTMLElement
-        console.log(dragElement)
-        dragElement?.focus()
+        // scrollToTab(0, headIndex)
     }
 
 }
@@ -91,8 +84,8 @@ onMounted(() => {
 
 <template>
     <ul id="tabbar" class="tabbar" @wheel="scrollToTab($event.deltaY)" tabindex="-1">
-        <li v-for="(item, headIndex) in dataModel.getData()" :key="item.tagId" @click="scrollToTab(0, headIndex)"
-            :style="{ fontSize: commonStyle.fontSize }" :class="{ active: currentIndex === headIndex }"
+        <li class="tabItem" v-for="(item, headIndex) in dataModel.getData()" :key="item.tagId"
+            @click="scrollToTab(0, headIndex)" :class="{ active: currentIndex === headIndex }"
             @keydown.enter="scrollToTab(0, headIndex)" @dragover.prevent @dragenter.self.prevent="dragenter"
             @dragleave.self="dragleave" @drop.prevent="drop($event, headIndex)">
             <span>{{ item.tag }}</span>
@@ -111,19 +104,19 @@ onMounted(() => {
     text-wrap: nowrap;
     padding-bottom: 2px;
     margin: 0 15px;
-    margin-bottom: 11px;
+    margin-bottom: 10px;
 
-    li {
+    li.tabItem {
         flex: 0 0 auto;
-        padding: 3px 5px 1px 5px;
+        padding: 3px 8px 2px 8px;
+        font-size: var(--TabFontSize);
 
         &.drag-enter {
-            outline: 1px dashed #055dff;
+            outline: 1px dashed var(--FoucsColor);
         }
-
         &.active {
-            color: #055dff;
-            border-bottom: 2px solid #055dff;
+            color: var(--FoucsColor);
+            border-bottom: 2px solid var(--FoucsColor);
             transform: translateY(1.3px);
         }
 

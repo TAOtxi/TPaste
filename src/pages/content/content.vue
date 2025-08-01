@@ -1,27 +1,16 @@
 <script setup lang="ts">
-import { getInstance } from '@/common/data';
+import { getDataModelInstance } from '@/utils/data';
 import { ref, onMounted, computed, inject, onBeforeUnmount, type ComputedRef, nextTick } from 'vue'
 import contextMenu from '@/components/contextMenu.vue'
-import { type MenuItemInterface } from '@/common/model'
+import { type MenuItemInterface } from '@/common/menu'
 import { isOutOfBoundFromEvent } from '@/utils/function'
 
-const props = defineProps({
-    customStyle: {
-        type: Object,
-        required: true
-    }
-})
-
-const dataModel = getInstance()
+const dataModel = getDataModelInstance()
 const currentIndex = inject('currentIndex') as ComputedRef<number>
 
-const calcHeight = computed(() => {
-    return parseInt(props.customStyle.maxHeight) - 2 * parseInt(props.customStyle.padding)
-})
 
 function dragstart(e: DragEvent, fromIndex: number) {
     if (e.dataTransfer) {
-        //e.dataTransfer.dropEffect = 'move'
         e.dataTransfer.setData('itemIndex', fromIndex.toString())
         e.dataTransfer.setData('from', 'content')
     }
@@ -32,19 +21,6 @@ function dragenter(e: DragEvent) {
     enterElement.classList.add('drag-enter')
 
     // TODO: create enter swap animation
-    // const container = document.getElementById('content-container')
-    // if (container === null) {
-    //     return
-    // }
-    // const dragFromEle = container.children[dragIndex]
-    // const dragToEle = container.children[index]
-
-    // container.removeChild(dragFromEle)
-    // if (index < dragIndex) {
-    //     dragToEle.before(dragFromEle);
-    // } else {
-    //     dragToEle.after(dragFromEle);
-    // }
 }
 
 function dragleave(e: DragEvent) {
@@ -106,9 +82,9 @@ const menu = ref<{
     y: 0,
     data: [
         [
-            { name: '新建文件', handler: () => { console.log('新建文件') } },
+            { name: '预览', handler: () => { } },
             {
-                name: '打开文件',
+                name: '移动到',
                 subMenu: [
                     [{ name: '以 VSCode 打开' },
                     { name: '以 Chrome 打开' },
@@ -152,7 +128,7 @@ function hideMenu() {
 
 onMounted(() => {
     const content = document.getElementById('content')
-    const firstChild = content?.firstChild as HTMLElement
+    const firstChild = content?.firstElementChild as HTMLElement
     firstChild?.focus()
 
     document.addEventListener('click', hideMenu)
@@ -167,12 +143,11 @@ onBeforeUnmount(() => {
     <contextMenu v-model:active="menu.active" :data="menu.data" :style="{ left: `${menu.x}px`, top: `${menu.y}px` }">
     </contextMenu>
     <TransitionGroup tag="ul" name="drag" class="content" id="content">
-        <li v-for="(item, itemIndex) in dataModel.getTag(currentIndex)?.items" :key="item.id" :style="props.customStyle"
+        <li class="contentItem" v-for="(item, itemIndex) in dataModel.getTag(currentIndex)?.items" :key="item.id"
             tabindex="0" draggable="true" @dragenter.self.prevent="dragenter" @dragleave.self="dragleave"
-            @dragover.prevent @dragstart="dragstart($event, itemIndex)"
-            @drop.prevent="dragdrop($event, itemIndex)" @keydown="handleKeyBoard"
-            @contextmenu.prevent="handleContextMenu($event, itemIndex)">
-            <span :style="{ height: `${calcHeight}px` }">{{ item.text }}</span>
+            @dragover.prevent @dragstart="dragstart($event, itemIndex)" @drop.prevent="dragdrop($event, itemIndex)"
+            @keydown="handleKeyBoard" @contextmenu.prevent="handleContextMenu($event, itemIndex)">
+            <span class="text">{{ item.text }}</span>
         </li>
     </TransitionGroup>
 </template>
@@ -184,14 +159,17 @@ ul.content {
     padding: 5px 15px;
     overflow-y: auto;
 
-    li {
+    li.contentItem {
         line-height: 1.6;
-        background-color: white;
+        background-color: var(--ContentItemBackgroundColor);
+        padding: 10px;
+        border-radius: var(--BorderRadius);
+        min-height: var(--ContentItemMinHeight);
         box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.1);
         overflow: hidden;
 
         &:focus {
-            outline: 1px solid #055dff;
+            outline: 1px solid var(--FoucsColor);
         }
 
         &:not(:last-child) {
@@ -200,17 +178,20 @@ ul.content {
 
         &:hover {
             cursor: pointer;
+            outline: 1px dashed var(--FoucsColor);
         }
 
         &.drag-enter {
-            outline: 1px dashed #055dff;
+            outline: 1px dashed var(--FoucsColor);
         }
-    }
 
-    span {
-        display: inline-block;
-        overflow: hidden;
-        color: #363636;
+        span.text {
+            display: block;
+            overflow: hidden;
+            height: var(--ContentItemTextHeight);
+            color: var(--ContentItemFontColor);
+            font-size: var(--ContentItemFontSize);
+        }
     }
 }
 

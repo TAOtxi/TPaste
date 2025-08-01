@@ -1,0 +1,42 @@
+/* const defaultStyle: StyleConfig = {
+    BorderRadius: '8px',
+    FontColor: 'black',
+    FoucsColor: '#055dff',
+    BackgroundColor: 'white',
+    AppBackgroundColor: '#f1f1f1',
+    TitleHeight: '40px',
+    TitleFontSize: '25px',
+    TabFontSize: '15px',
+    ContentItemMinHeight: '40px',
+    ContentItemTextHeight: '20px',
+    ContentItemFontSize: '13px',
+    ContentItemFontColor: '#363636',
+    MenuBackgroundColor: '#f5f5f5',
+
+    Themes: {
+        dark: {
+            FontColor: 'white',
+            FoucsColor: '#055dff',
+            BackgroundColor: '#121212',
+            AppBackgroundColor: '#121212',
+            MenuBackgroundColor: '#333333',
+            ContentItemFontColor: '#e0e0e0'
+        }
+    }
+} */
+
+:root {
+    --BorderRadius: '8px';
+    --FontColor: 'black';
+    --FoucsColor: '#055dff';
+    --BackgroundColor: 'white';
+    --AppBackgroundColor: '#f1f1f1';
+    --TitleHeight: '40px';
+    --TitleFontSize: '25px';
+    --TabFontSize: '15px';
+    --ContentItemMinHeight: '40px';
+    --ContentItemTextHeight: '20px';
+    --ContentItemFontSize: '13px';
+    --ContentItemFontColor: '#363636';
+    --MenuBackgroundColor: '#f5f5f5';
+}

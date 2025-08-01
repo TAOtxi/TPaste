@@ -21,7 +21,15 @@ const iconList = [
 ]
 
 
-export function getRandomIcon() {
+function getRandomIcon() {
     const index = Math.floor(Math.random() * iconList.length)
     return basePath + iconList[index]
+}
+
+function test() {
+}
+
+export {
+    getRandomIcon,
+    test
 }

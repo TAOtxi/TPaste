@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, inject, computed } from 'vue'
 import { Right } from '@icon-park/vue-next'
-import { MenuItem, type MenuItemInterface, isMenuItemArray } from '@/common/model'
-
-const commonStyle = inject('commonStyle') as {
-    borderRadius: string
-}
+import { MenuItem, type MenuItemInterface, isMenuItemArray } from '@/common/menu'
 
 const props = defineProps({
     menuWidth: {
@@ -62,18 +58,18 @@ onMounted(() => {
 </script>
 
 <template>
-    <ul :class="['contextMenu', { 'active': active }]" :style="{ width: props.menuWidth, ...commonStyle }" @click.stop>
+    <ul :class="['menu contextMenu', { 'active': active }]" :style="{ width: props.menuWidth }" @click.stop>
         <div class="block" v-for="block in menu">
-            <li v-for="item in block" @click="handleClick($event, item)" @mouseenter="handleMouseEnter($event, item)"
-                :class="{ disabled: item.disabled }">
+            <li class="menuItem" v-for="item in block" @click="handleClick($event, item)"
+                @mouseenter="handleMouseEnter($event, item)" :class="{ disabled: item.disabled }">
                 <img class="icon" :src="item.icon">
                 <span class="text">{{ item.name }}</span>
                 <right class="c-center" theme="outline" :size="17" fill="#333" v-show="item.isSubMenu" />
 
-                <ul class="subMenu" v-show="item.isSubMenu && !item.disabled"
-                    :style="{ width: props.menuWidth, ...commonStyle, top: `${pos.y}px`, left: `${pos.x}px` }">
+                <ul class="menu subMenu" v-show="item.isSubMenu && !item.disabled"
+                    :style="{ width: props.menuWidth, top: `${pos.y}px`, left: `${pos.x}px` }">
                     <div class="block" v-for="subBlock in item.subMenu">
-                        <li v-for="subItem in subBlock" @click="handleClick($event, subItem)"
+                        <li class="menuItem" v-for="subItem in subBlock" @click="handleClick($event, subItem)"
                             :class="{ disabled: subItem.disabled }">
                             <img class="icon" :src="subItem.icon">
                             <span class="text">{{ subItem.name }}</span>
@@ -87,15 +83,20 @@ onMounted(() => {
 </template>
 
 <style lang="scss" scoped>
-ul {
+ul.menu {
     position: fixed;
     z-index: 999;
+    position: fixed;
+    top: 0;
+    opacity: 0;
+    left: 100%;
     pointer-events: none;
-    background-color: #FDFCFC;
+    background-color: var(--MenuBackgroundColor);
     visibility: hidden;
     display: flex;
     flex-direction: column;
     padding: 5px 0;
+    border-radius: var(--BorderRadius);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 
     .block {
@@ -109,10 +110,10 @@ ul {
             width: 100%;
             height: 1px;
             margin: 6px 0;
-            background-color: #EEEEEE;
+            background-color: var(--MenuDivideBackgroundColor);
         }
 
-        li {
+        li.menuItem {
             width: 100%;
             height: 30px;
             display: flex;
@@ -122,7 +123,8 @@ ul {
             justify-content: flex-start;
             padding: 0 15px;
             cursor: pointer;
-            font-size: 13px;
+            font-size: var(--ContentItemFontSize);
+            color: var(--ContentItemFontColor);
 
             img.icon {
                 height: 15px;
@@ -143,7 +145,7 @@ ul {
             }
 
             &:hover:not(.disabled) {
-                background-color: #F0F0F0;
+                background-color: var(--MenuHoverBackgroundColor);
 
                 .subMenu {
                     visibility: visible;
@@ -154,10 +156,6 @@ ul {
             }
 
             .subMenu {
-                position: fixed;
-                top: 0;
-                opacity: 0;
-                left: 100%;
                 transition: all 0.12s ease;
                 transform-origin: top left;
                 transform: translateX(-10px);
@@ -166,8 +164,7 @@ ul {
     }
 }
 
-.contextMenu {
-    opacity: 0;
+ul.contextMenu {
     transition: transform 0.12s ease, opacity 0.12s ease, visibility 0.12s ease;
     transform-origin: top left;
     transform: scale(0.9);

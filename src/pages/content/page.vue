@@ -1,14 +1,8 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { onMounted } from 'vue'
 import content from '@/pages/content/content.vue'
 import tabbar from '@/pages/content/tabbar.vue'
 
-const props = defineProps({
-    homePageStyle: {
-        type: Object,
-        required: true
-    }
-})
 
 onMounted(() => {
 })
@@ -18,7 +12,7 @@ onMounted(() => {
 <template>
     <div>
         <tabbar />
-        <content :customStyle="props.homePageStyle" />
+        <content />
     </div>
 </template>
 

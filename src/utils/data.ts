@@ -351,6 +351,6 @@ class DataModel {
 }
 
 const dataModel = reactive(new DataModel(data))
-export function getInstance() {
+export function getDataModelInstance() {
     return dataModel
 }
