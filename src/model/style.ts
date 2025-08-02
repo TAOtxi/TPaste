@@ -39,7 +39,7 @@ const defaultStyle: StyleConfig = {
     ContentItemFontSize: '13px',
     ContentItemFontColor: '#363636',
     ContentItemBackgroundColor: '$BackgroundColor',
-    MenuBackgroundColor: '#f5f5f5',
+    MenuBackgroundColor: '#FDFCFC',
     MenuHoverBackgroundColor: '#F0F0F0',
     MenuDivideBackgroundColor: '#EEEEEE',
 
@@ -68,8 +68,6 @@ class StyleModel {
                 css += `--${key}: ${value};\n`
             }
         }
-
-        // 提取css中所有的$key
         css = css.replace(/\$[a-zA-Z0-9_]+/g, (match) => {
             return this.getStyle(match.slice(1) as Exclude<keyof StyleConfig, "Themes">)
         })

@@ -48,7 +48,7 @@ function handleMouseEnter(e: MouseEvent, item: MenuItem) {
     }
     const element = e.target as HTMLElement
     pos.value.x = element.offsetWidth - 5
-    pos.value.y = element.offsetTop
+    pos.value.y = element.offsetTop - 5
 }
 
 onMounted(() => {

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { getDataModelInstance } from '@/utils/data';
+import { getDataModelInstance } from '@/model/data';
 import { ref, onMounted, computed, inject, onBeforeUnmount, type ComputedRef, nextTick } from 'vue'
 import contextMenu from '@/components/contextMenu.vue'
 import { type MenuItemInterface } from '@/common/menu'
-import { isOutOfBoundFromEvent } from '@/utils/function'
+import { isOutOfBoundFromEvent, outPutPosition } from '@/utils/function'
 
 const dataModel = getDataModelInstance()
 const currentIndex = inject('currentIndex') as ComputedRef<number>
@@ -24,10 +24,12 @@ function dragenter(e: DragEvent) {
 }
 
 function dragleave(e: DragEvent) {
-    if (isOutOfBoundFromEvent(e)) {
-        const leaveElement = e.target as HTMLElement
-        leaveElement.classList.remove('drag-enter')
+    const fromTarget = e.target as HTMLElement
+    const toTarget = e.relatedTarget as HTMLElement
+    if (fromTarget.contains(toTarget)) {
+        return
     }
+    fromTarget.classList.remove('drag-enter')
 }
 
 async function dragdrop(e: DragEvent, toIndex: number) {

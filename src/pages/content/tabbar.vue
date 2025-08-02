@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { getDataModelInstance } from '@/utils/data';
+import { getDataModelInstance } from '@/model/data';
 import { ref, inject, onMounted, nextTick } from 'vue'
 import type { Ref } from 'vue'
-import { isOutOfBoundFromEvent } from '@/utils/function'
+import { isOutOfBoundFromEvent, outPutPosition } from '@/utils/function'
 
 const dataModel = getDataModelInstance()
 const currentIndex = inject('currentIndex') as Ref<number>
@@ -47,18 +47,22 @@ function handleKeyBoard(e: KeyboardEvent) {
 }
 
 function dragenter(e: DragEvent) {
-    const target = e.target as HTMLElement
-    target.classList.add('drag-enter')
+    const toTarget = e.target as HTMLElement
+    toTarget.classList.add('drag-enter')
 }
 
 function dragleave(e: DragEvent) {
-    if (isOutOfBoundFromEvent(e, true)) {
-        const target = e.target as HTMLElement
-        target.classList.remove('drag-enter')
+    const fromTarget = e.target as HTMLElement
+    const toTarget = e.relatedTarget as HTMLElement
+    if (fromTarget.contains(toTarget)) {
+        return
     }
+    fromTarget.classList.remove('drag-enter')
 }
 
 function drop(e: DragEvent, headIndex: number) {
+    const dropTarget = e.currentTarget as HTMLElement
+    dropTarget.classList.remove('drag-enter')
     if (e.dataTransfer === null) {
         return
     }
@@ -103,8 +107,7 @@ onMounted(() => {
     scrollbar-width: none;
     text-wrap: nowrap;
     padding-bottom: 2px;
-    margin: 0 15px;
-    margin-bottom: 10px;
+    margin: 0 15px 10px 15px;
 
     li.tabItem {
         flex: 0 0 auto;
@@ -114,6 +117,7 @@ onMounted(() => {
         &.drag-enter {
             outline: 1px dashed var(--FoucsColor);
         }
+
         &.active {
             color: var(--FoucsColor);
             border-bottom: 2px solid var(--FoucsColor);

@@ -1,5 +1,6 @@
 // import { v4 as uuidv4 } from 'uuid';
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
+import type { Reactive, Ref } from 'vue'
 
 const MAX_LEN: number = 500
 
@@ -185,9 +186,9 @@ const data: DataInterface[] = [
 ]
 
 class DataModel {
-    private data: DataInterface[]
+    private data: Reactive<DataInterface[]>
     constructor(data: DataInterface[]) {
-        this.data = data
+        this.data = reactive(data)
     }
 
     getData() {

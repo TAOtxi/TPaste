@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, provide, computed, onMounted, watch } from 'vue'
-import { getDataModelInstance } from '@/utils/data'
+import { getDataModelInstance } from '@/model/data'
 import homePage from '@/pages/content/page.vue'
 import { test } from '@/utils/test'
-import { getStyleModelInstance } from './utils/style'
+import { getStyleModelInstance } from './model/style'
 
 const dataModel = getDataModelInstance()
 const styleModel = getStyleModelInstance()
@@ -21,7 +21,11 @@ provide('currentIndex', computed({
 }))
 
 function changeHeight(e: WheelEvent) {
-    let newValue = parseInt(styleModel.getStyle('ContentItemTextHeight')) + e.deltaY * 0.05
+    const oldHeight = styleModel.getStyle('ContentItemTextHeight')
+    if (oldHeight === 'auto') {
+        return
+    }
+    let newValue = parseInt(oldHeight) + e.deltaY * 0.05
     if (newValue + 20 < parseInt(styleModel.getStyle('ContentItemMinHeight'))) {
         newValue = 20
     }
@@ -38,7 +42,7 @@ function handleClick() {
     document.body.style.backgroundColor = styleModel.getStyle('BackgroundColor')
 }
 
-const theme = ref('default')
+const theme = ref('dark')
 
 onMounted(() => {
     test()

@@ -2,15 +2,19 @@ function outPutPosition(e: MouseEvent) {
     const target = e.target as HTMLElement
     console.clear()
     console.log(`target:\t ${target.tagName}`)
-    console.log(`cursor:\t (${e.clientX}, ${e.clientY})`)
-    console.log(`(x, y):\t (${target.getBoundingClientRect().left}, ${target.getBoundingClientRect().top})`)
+    console.log('isOutOfBound:\t', isOutOfBoundFromEvent(e))
+
+    const rect = target.getBoundingClientRect()
+    console.log(`(x1, y1):\t (${rect.left}, ${rect.top})`)
+    console.log(`cursor:\t\t (${e.clientX}, ${e.clientY})`)
+    console.log(`(x2, y2):\t (${rect.right}, ${rect.bottom})`)
 
     // 相对文档的位置
     // console.log(`pageX:\t ${e.pageX}, pageY:\t ${e.pageY}`)
 
     // 包含border的宽度
-    console.log(`width:\t ${target.offsetWidth}`)
-    console.log(`height:\t ${target.offsetHeight}`)
+    // console.log(`width:\t ${target.offsetWidth}`)
+    // console.log(`height:\t ${target.offsetHeight}`)
 
     // 相对父元素的位置
     console.log(`offsetLeft:\t ${target.offsetLeft}`)
@@ -39,10 +43,11 @@ function isOutOfBoundFromEvent(e: MouseEvent, isContainBorder: boolean = false) 
     const target = e.target as HTMLElement
     const x = e.clientX
     const y = e.clientY
-    const left = target.getBoundingClientRect().left
-    const top = target.getBoundingClientRect().top
-    const width = target.offsetWidth
-    const height = target.offsetHeight
+    const rect = target.getBoundingClientRect()
+    const left = rect.left
+    const top = rect.top
+    const width = rect.width
+    const height = rect.height
     return isOutOfBound(x, y, left, top, width, height, isContainBorder)
 }
 
