@@ -1,45 +1,45 @@
 <script setup lang="ts">
 import { ref, onMounted, inject, computed } from 'vue'
-import { Right } from '@icon-park/vue-next'
-import { MenuItem, type MenuItemInterface, isMenuItemArray } from '@/common/menu'
+import { MenuItem } from '@/model/menu'
+import type { MenuItemInterface } from '@/model/menu'
 
 const props = defineProps({
     menuWidth: {
         type: String,
-        default: '150px'
+        default: 'auto'
     },
     data: {
-        type: [Array<Array<MenuItemInterface>>, Array<MenuItemInterface>],
-        default: () => []
+        type: [Array<Array<MenuItemInterface>>, Array<MenuItemInterface>, Array<Array<MenuItem>>, null],
+        default: []
+    },
+    index: {
+        type: Number,
+        default: -1
     }
 })
 
 const active = defineModel('active', {
     type: Boolean,
-    default: false
+    default: false,
+    required: true
 })
 
 const menu = computed(() => {
-    if (isMenuItemArray(props.data)) {
-        return [props.data.map(item => new MenuItem(item))]
-    }
-    return props.data.map(block =>
-        block.map(item => new MenuItem(item))
-    )
+    return MenuItem.buildData(props.data)
 })
 
 function handleClick(e: MouseEvent, item: MenuItem) {
     if (item.disabled || item.isSubMenu) {
-        e.stopPropagation()
         return
     }
-    item.handler?.()
+    item.handler?.(props.index)
     active.value = false
 }
 
-const pos = ref({
+const subMenuStatus = ref({
     x: 0,
-    y: 0
+    y: 0,
+    active: false
 })
 
 function handleMouseEnter(e: MouseEvent, item: MenuItem) {
@@ -47,36 +47,25 @@ function handleMouseEnter(e: MouseEvent, item: MenuItem) {
         return
     }
     const element = e.target as HTMLElement
-    pos.value.x = element.offsetWidth - 5
-    pos.value.y = element.offsetTop - 5
+    subMenuStatus.value.x = element.offsetWidth - 5
+    subMenuStatus.value.y = element.offsetTop - 5
 }
 
 onMounted(() => {
-    //console.log(menu.value)
 })
 
 </script>
 
 <template>
-    <ul :class="['menu contextMenu', { 'active': active }]" :style="{ width: props.menuWidth }" @click.stop>
+    <ul class="menu" :style="{ width: props.menuWidth }" @click.stop>
         <div class="block" v-for="block in menu">
-            <li class="menuItem" v-for="item in block" @click="handleClick($event, item)"
-                @mouseenter="handleMouseEnter($event, item)" :class="{ disabled: item.disabled }">
-                <img class="icon" :src="item.icon">
+            <li :class="['menuItem', { 'disabled': item.disabled }]" v-for="item in block"
+                @click="handleClick($event, item)" @mouseenter="handleMouseEnter($event, item)">
+                <img class="leftIcon" :src="item.leftIcon">
                 <span class="text">{{ item.name }}</span>
-                <right class="c-center" theme="outline" :size="17" fill="#333" v-show="item.isSubMenu" />
-
-                <ul class="menu subMenu" v-show="item.isSubMenu && !item.disabled"
-                    :style="{ width: props.menuWidth, top: `${pos.y}px`, left: `${pos.x}px` }">
-                    <div class="block" v-for="subBlock in item.subMenu">
-                        <li class="menuItem" v-for="subItem in subBlock" @click="handleClick($event, subItem)"
-                            :class="{ disabled: subItem.disabled }">
-                            <img class="icon" :src="subItem.icon">
-                            <span class="text">{{ subItem.name }}</span>
-                        </li>
-                    </div>
-                </ul>
-
+                <img class="rightIcon" v-show="item.beSelected || item.isSubMenu" :src="item.rightIcon" />
+                <context-menu class="subMenu" v-if="item.isSubMenu" :data="item.subMenu" :index="props.index" v-model:active="active"
+                    :style="{ top: `${subMenuStatus.y}px`, left: `${subMenuStatus.x}px` }"></context-menu>
             </li>
         </div>
     </ul>
@@ -86,7 +75,7 @@ onMounted(() => {
 ul.menu {
     position: fixed;
     z-index: 999;
-    position: fixed;
+    min-width: 150px;
     top: 0;
     opacity: 0;
     left: 100%;
@@ -94,6 +83,7 @@ ul.menu {
     background-color: var(--MenuBackgroundColor);
     visibility: hidden;
     display: flex;
+    cursor: default;
     flex-direction: column;
     padding: 5px 0;
     border-radius: var(--BorderRadius);
@@ -103,7 +93,6 @@ ul.menu {
         width: 100%;
         display: flex;
         flex-direction: column;
-        cursor: default;
 
         &:not(:last-child):after {
             content: '';
@@ -126,7 +115,8 @@ ul.menu {
             font-size: var(--ContentItemFontSize);
             color: var(--ContentItemFontColor);
 
-            img.icon {
+            img.leftIcon,
+            img.rightIcon {
                 height: 15px;
             }
 
@@ -147,7 +137,7 @@ ul.menu {
             &:hover:not(.disabled) {
                 background-color: var(--MenuHoverBackgroundColor);
 
-                .subMenu {
+                &>.subMenu {
                     visibility: visible;
                     opacity: 1;
                     transform: translateX(0);
@@ -161,19 +151,6 @@ ul.menu {
                 transform: translateX(-10px);
             }
         }
-    }
-}
-
-ul.contextMenu {
-    transition: transform 0.12s ease, opacity 0.12s ease, visibility 0.12s ease;
-    transform-origin: top left;
-    transform: scale(0.9);
-
-    &.active {
-        visibility: visible;
-        opacity: 1;
-        transform: scale(1);
-        pointer-events: auto;
     }
 }
 </style>

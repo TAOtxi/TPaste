@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, provide, computed, onMounted, watch } from 'vue'
 import { getDataModelInstance } from '@/model/data'
-import homePage from '@/pages/content/page.vue'
-import { test } from '@/utils/test'
+import homePage from '@/pages/home/page.vue'
+import { test, useTest } from '@/utils/test'
 import { getStyleModelInstance } from './model/style'
 
 const dataModel = getDataModelInstance()
@@ -32,7 +32,8 @@ function changeHeight(e: WheelEvent) {
     styleModel.setStyle('ContentItemTextHeight', `${newValue}px`)
 }
 
-function handleClick() {
+const theme = ref('default')
+useTest(-70, -150, '切换主题', () => {
     if (theme.value === 'default') {
         theme.value = 'dark'
     } else {
@@ -40,13 +41,9 @@ function handleClick() {
     }
     styleModel.toggleTheme(theme.value)
     document.body.style.backgroundColor = styleModel.getStyle('BackgroundColor')
-}
-
-const theme = ref('dark')
-
+})
 onMounted(() => {
     test()
-    handleClick()
 })
 </script>
 
@@ -57,14 +54,13 @@ onMounted(() => {
         </header>
         <homePage />
     </div>
-    <button @click="handleClick">切换主题</button>
 </template>
 
 <style lang="scss" scoped>
 button {
     position: absolute;
-    top: 300px;
-    left: 200px;
+    top: 250px;
+    left: 100px;
 }
 
 .window {

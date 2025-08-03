@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import content from '@/pages/content/content.vue'
-import tabbar from '@/pages/content/tabbar.vue'
+import content from '@/pages/home/content.vue'
+import tabbar from '@/pages/home/tabbar.vue'
 
 
 onMounted(() => {

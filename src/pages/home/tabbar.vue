@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { getDataModelInstance } from '@/model/data';
 import { ref, inject, onMounted, nextTick } from 'vue'
-import type { Ref } from 'vue'
 import { isOutOfBoundFromEvent, outPutPosition } from '@/utils/function'
+import type { ComputedRef, Ref, WritableComputedRef } from 'vue'
 
 const dataModel = getDataModelInstance()
-const currentIndex = inject('currentIndex') as Ref<number>
+const currentIndex = inject('currentIndex') as WritableComputedRef<number, number>
 
 async function scrollToTab(deltaY: number = 0, index?: number) {
     const beforeIndex = currentIndex.value
     if (deltaY > 0) {
-        currentIndex.value++
+        currentIndex.value = currentIndex.value + 1
     } else if (deltaY < 0) {
-        currentIndex.value--
+        currentIndex.value = currentIndex.value - 1
     }
     if (index !== undefined) {
         currentIndex.value = index

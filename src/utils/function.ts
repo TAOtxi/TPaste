@@ -51,7 +51,16 @@ function isOutOfBoundFromEvent(e: MouseEvent, isContainBorder: boolean = false) 
     return isOutOfBound(x, y, left, top, width, height, isContainBorder)
 }
 
+
+import { onMounted, onUnmounted } from 'vue'
+function useEventListener(target: any, event: string, callback: (arg?: any) => void) {
+    onMounted(() => target.addEventListener(event, callback))
+    onUnmounted(() => target.removeEventListener(event, callback))
+}
+
+
 export {
     outPutPosition,
-    isOutOfBoundFromEvent
+    isOutOfBoundFromEvent,
+    useEventListener
 }

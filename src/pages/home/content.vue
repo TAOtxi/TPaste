@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { getDataModelInstance } from '@/model/data';
-import { ref, onMounted, computed, inject, onBeforeUnmount, type ComputedRef, nextTick } from 'vue'
+import { ref, onMounted, computed, inject, onBeforeUnmount, nextTick } from 'vue'
+import { isOutOfBoundFromEvent, outPutPosition, useEventListener } from '@/utils/function'
 import contextMenu from '@/components/contextMenu.vue'
-import { type MenuItemInterface } from '@/common/menu'
-import { isOutOfBoundFromEvent, outPutPosition } from '@/utils/function'
+import type { WritableComputedRef } from 'vue'
+import type { MenuItemInterface } from '@/model/menu'
+import { useTest } from '@/utils/test';
 
 const dataModel = getDataModelInstance()
-const currentIndex = inject('currentIndex') as ComputedRef<number>
+const currentIndex = inject('currentIndex') as WritableComputedRef<number, number>
 
 
 function dragstart(e: DragEvent, fromIndex: number) {
@@ -73,32 +75,63 @@ function handleKeyBoard(e: KeyboardEvent) {
     }
 }
 
+function handleContextMenu(e: MouseEvent, index: number) {
+    menu.value.active = true
+    menu.value.itemIndex = index
+    const windowElement = document.getElementById('window') as HTMLElement
+    const rect = windowElement.getBoundingClientRect()
+    menu.value.x = e.clientX - rect.left
+    menu.value.y = e.clientY - rect.top
+}
+
+useEventListener(document, 'click', (e: MouseEvent) => {
+    menu.value.active = false
+})
+onMounted(() => {
+    const content = document.getElementById('content')
+    const firstChild = content?.firstElementChild as HTMLElement
+    firstChild?.focus()
+})
+
+const menuSubTagLabel = computed(() => {
+    const data = dataModel.getData()
+    return data.map((item, idx) => ({
+        name: item.tag, beSelected: idx === currentIndex.value, disabled: idx === currentIndex.value, handler: (itemIndex: number) => {
+            const item = dataModel.deleteItem(currentIndex.value, itemIndex)
+            if (item) {
+                dataModel.addItem(idx, item.text)
+            }
+        }
+    }))
+})
 const menu = ref<{
     active: boolean
+    itemIndex: number
     x: number
     y: number
     data: MenuItemInterface[][]
 }>({
     active: false,
+    itemIndex: -1,
     x: 0,
     y: 0,
     data: [
         [
-            { name: '预览', handler: () => { } },
+            { name: '预览', handler: () => { }, },
             {
-                name: '移动到',
-                subMenu: [
-                    [{ name: '以 VSCode 打开' },
-                    { name: '以 Chrome 打开' },
-                    { name: '以 Firefox 打开' },
-                    { name: '以 Edge 打开' },],
-                    [{ name: '以 terminal 打开' }]
-                ]
+                name: '标签',
+                subMenu: menuSubTagLabel
             },
             {
                 name: '保存',
                 subMenu: [
-                    { name: '保存到当前文件夹' },
+                    {
+                        name: '保存到当前文件夹', subMenu: [
+                            { name: '剪切', handler: () => { } },
+                            { name: '复制' },
+                            { name: '粘贴' }
+                        ]
+                    },
                     { name: '保存到桌面', handler: () => { console.log('保存到桌面') } }
                 ]
             }
@@ -116,33 +149,16 @@ const menu = ref<{
     ]
 })
 
-function handleContextMenu(e: MouseEvent, index: number) {
-    menu.value.active = true
-    const windowElement = document.getElementById('window') as HTMLElement
-    const rect = windowElement.getBoundingClientRect()
-    menu.value.x = e.clientX - rect.left
-    menu.value.y = e.clientY - rect.top
-}
-
-function hideMenu() {
-    menu.value.active = false
-}
-
-onMounted(() => {
-    const content = document.getElementById('content')
-    const firstChild = content?.firstElementChild as HTMLElement
-    firstChild?.focus()
-
-    document.addEventListener('click', hideMenu)
-})
-
-onBeforeUnmount(() => {
-    document.removeEventListener('click', hideMenu)
+useTest(80, -150, '测试', () => {
+    const data = dataModel.getData()
+    data[0].tag = Date.now().toString()
+    menu.value.data[0][0].name = 'TeST'
 })
 </script>
 
 <template>
-    <contextMenu v-model:active="menu.active" :data="menu.data" :style="{ left: `${menu.x}px`, top: `${menu.y}px` }">
+    <contextMenu :class="['menu', { 'active': menu.active }]" :index="menu.itemIndex" :data="menu.data"
+        v-model:active="menu.active" :style="{ left: `${menu.x}px`, top: `${menu.y}px` }">
     </contextMenu>
     <TransitionGroup tag="ul" name="drag" class="content" id="content">
         <li class="contentItem" v-for="(item, itemIndex) in dataModel.getTag(currentIndex)?.items" :key="item.id"
@@ -208,5 +224,18 @@ ul.content::-webkit-scrollbar-thumb {
 
 .drag-move {
     transition: all 0.5s ease;
+}
+
+.menu {
+    transition: transform 0.12s ease, opacity 0.12s ease, visibility 0.12s ease;
+    transform-origin: top left;
+    transform: scale(0.9);
+
+    &.active {
+        visibility: visible;
+        opacity: 1;
+        transform: scale(1);
+        pointer-events: auto;
+    }
 }
 </style>
