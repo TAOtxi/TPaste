@@ -45,7 +45,7 @@ function getRandomIcon() {
 //     }
 // }
 
-import { onMounted, onUnmounted } from 'vue'
+import { onMounted, onUnmounted, onBeforeUnmount } from 'vue'
 function useTest(x: number, y: number, text: string, callback: (arg?: any) => void) {
     const button = document.createElement('div')
     const span = document.createElement('span')
@@ -81,6 +81,10 @@ function useTest(x: number, y: number, text: string, callback: (arg?: any) => vo
         button.removeEventListener('click', callback)
         button.removeEventListener('mouseenter', mouseenter)
         button.removeEventListener('mouseleave', mouseleave)
+    })
+
+    onBeforeUnmount(() => {
+        button.remove()
     })
 }
 

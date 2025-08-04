@@ -5,26 +5,26 @@ import { isOutOfBoundFromEvent, outPutPosition } from '@/utils/function'
 import type { ComputedRef, Ref, WritableComputedRef } from 'vue'
 
 const dataModel = getDataModelInstance()
-const currentIndex = inject('currentIndex') as WritableComputedRef<number, number>
+const currentTab = inject('currentTab') as WritableComputedRef<number, number>
 
 async function scrollToTab(deltaY: number = 0, index?: number) {
-    const beforeIndex = currentIndex.value
+    const beforeIndex = currentTab.value
     if (deltaY > 0) {
-        currentIndex.value = currentIndex.value + 1
+        currentTab.value = currentTab.value + 1
     } else if (deltaY < 0) {
-        currentIndex.value = currentIndex.value - 1
+        currentTab.value = currentTab.value - 1
     }
     if (index !== undefined) {
-        currentIndex.value = index
+        currentTab.value = index
     }
 
     await nextTick()
-    if (currentIndex.value === beforeIndex) {
+    if (currentTab.value === beforeIndex) {
         return
     }
     const tabbar = document.getElementById('tabbar')
     if (tabbar) {
-        const tab = tabbar.children[currentIndex.value] as HTMLElement
+        const tab = tabbar.children[currentTab.value] as HTMLElement
         tab.scrollIntoView({
             behavior: 'smooth',
             inline: 'center'
@@ -60,7 +60,7 @@ function dragleave(e: DragEvent) {
     fromTarget.classList.remove('drag-enter')
 }
 
-function drop(e: DragEvent, headIndex: number) {
+function drop(e: DragEvent, tagIndex: number) {
     const dropTarget = e.currentTarget as HTMLElement
     dropTarget.classList.remove('drag-enter')
     if (e.dataTransfer === null) {
@@ -69,13 +69,10 @@ function drop(e: DragEvent, headIndex: number) {
     const from = e.dataTransfer.getData('from')
     if (from === 'content') {
         const itemIndex = parseInt(e.dataTransfer.getData('itemIndex'))
-        if (currentIndex.value === headIndex) {
+        if (currentTab.value === tagIndex) {
             return
         }
-        const item = dataModel.deleteItem(currentIndex.value, itemIndex)
-        if (item) {
-            dataModel.addItem(headIndex, item.text)
-        }
+        dataModel.moveItemToOtherTag(currentTab.value, tagIndex, itemIndex)
         // scrollToTab(0, headIndex)
     }
 
@@ -89,7 +86,7 @@ onMounted(() => {
 <template>
     <ul id="tabbar" class="tabbar" @wheel="scrollToTab($event.deltaY)" tabindex="-1">
         <li class="tabItem" v-for="(item, headIndex) in dataModel.getData()" :key="item.tagId"
-            @click="scrollToTab(0, headIndex)" :class="{ active: currentIndex === headIndex }"
+            @click="scrollToTab(0, headIndex)" :class="{ active: currentTab === headIndex }"
             @keydown.enter="scrollToTab(0, headIndex)" @dragover.prevent @dragenter.self.prevent="dragenter"
             @dragleave.self="dragleave" @drop.prevent="drop($event, headIndex)">
             <span>{{ item.tag }}</span>

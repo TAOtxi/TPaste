@@ -346,6 +346,23 @@ class DataModel {
         return true;
     }
 
+    moveItemToOtherTag(tagIdx_1: number, tagIdx_2: number, itemIndex: number) {
+        if (tagIdx_1 === tagIdx_2) {
+            return false
+        }
+        const item = this.deleteItem(tagIdx_1, itemIndex)
+        if (!item) {
+            return false
+        }
+        const targetTag = this.getTag(tagIdx_2)
+        if (!targetTag) {
+            return false
+        }
+        targetTag.items?.unshift(item)
+        return true
+
+    }
+
     getTagLen() {
         return this.data.length
     }

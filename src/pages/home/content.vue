@@ -3,12 +3,12 @@ import { getDataModelInstance } from '@/model/data';
 import { ref, onMounted, computed, inject, onBeforeUnmount, nextTick } from 'vue'
 import { isOutOfBoundFromEvent, outPutPosition, useEventListener } from '@/utils/function'
 import contextMenu from '@/components/contextMenu.vue'
-import type { WritableComputedRef } from 'vue'
+import type { Ref, WritableComputedRef } from 'vue'
 import type { MenuItemInterface } from '@/model/menu'
 import { useTest } from '@/utils/test';
 
 const dataModel = getDataModelInstance()
-const currentIndex = inject('currentIndex') as WritableComputedRef<number, number>
+const currentTab = inject('currentTab') as WritableComputedRef<number, number>
 
 
 function dragstart(e: DragEvent, fromIndex: number) {
@@ -46,7 +46,7 @@ async function dragdrop(e: DragEvent, toIndex: number) {
     }
 
     const fromIndex = parseInt(e.dataTransfer.getData('itemIndex'))
-    dataModel.moveItem(currentIndex.value, fromIndex, toIndex)
+    dataModel.moveItem(currentTab.value, fromIndex, toIndex)
 
     await nextTick()
     const dragElement = dropTarget.parentElement?.children[toIndex] as HTMLElement
@@ -93,23 +93,13 @@ onMounted(() => {
     firstChild?.focus()
 })
 
-const menuSubTagLabel = computed(() => {
-    const data = dataModel.getData()
-    return data.map((item, idx) => ({
-        name: item.tag, beSelected: idx === currentIndex.value, disabled: idx === currentIndex.value, handler: (itemIndex: number) => {
-            const item = dataModel.deleteItem(currentIndex.value, itemIndex)
-            if (item) {
-                dataModel.addItem(idx, item.text)
-            }
-        }
-    }))
-})
+
 const menu = ref<{
     active: boolean
     itemIndex: number
     x: number
     y: number
-    data: MenuItemInterface[][]
+    data: MenuItemInterface[] | MenuItemInterface[][] | null
 }>({
     active: false,
     itemIndex: -1,
@@ -120,31 +110,25 @@ const menu = ref<{
             { name: '预览', handler: () => { }, },
             {
                 name: '标签',
-                subMenu: menuSubTagLabel
+                subMenu: [dataModel.getData().map((item, idx) => computed(() => ({
+                    name: item.tag, beSelected: idx === currentTab.value, disabled: idx === currentTab.value, handler: (itemIndex: number) => {
+                        dataModel.moveItemToOtherTag(currentTab.value, itemIndex, idx)
+                    }
+                })))]
             },
+        ], [
             {
-                name: '保存',
-                subMenu: [
-                    {
-                        name: '保存到当前文件夹', subMenu: [
-                            { name: '剪切', handler: () => { } },
-                            { name: '复制' },
-                            { name: '粘贴' }
-                        ]
-                    },
-                    { name: '保存到桌面', handler: () => { console.log('保存到桌面') } }
-                ]
-            }
-        ], [
-            { name: '剪切' },
-            { name: '复制' },
-            { name: '粘贴' }
-        ], [
-            { name: '搜索' },
-            { name: '设置' }
+                name: '移到最上面', handler: (itemIndex: number) => {
+                    dataModel.moveItem(currentTab.value, itemIndex, 0)
+                }
+            },
         ],
         [
-            { name: '删除' }
+            {
+                name: '删除', handler: (itemIndex: number) => {
+                    dataModel.deleteItem(currentTab.value, itemIndex)
+                }
+            }
         ]
     ]
 })
@@ -152,16 +136,16 @@ const menu = ref<{
 useTest(80, -150, '测试', () => {
     const data = dataModel.getData()
     data[0].tag = Date.now().toString()
-    menu.value.data[0][0].name = 'TeST'
+    // menu.value.data[0][0].name = 'TeST'
 })
 </script>
 
 <template>
-    <contextMenu :class="['menu', { 'active': menu.active }]" :index="menu.itemIndex" :data="menu.data"
-        v-model:active="menu.active" :style="{ left: `${menu.x}px`, top: `${menu.y}px` }">
+    <contextMenu :class="['topMenu', { 'active': menu.active }]" :itemIndex="menu.itemIndex" :data="menu.data"
+        v-model:topActive="menu.active" :style="{ left: `${menu.x}px`, top: `${menu.y}px` }">
     </contextMenu>
     <TransitionGroup tag="ul" name="drag" class="content" id="content">
-        <li class="contentItem" v-for="(item, itemIndex) in dataModel.getTag(currentIndex)?.items" :key="item.id"
+        <li class="contentItem" v-for="(item, itemIndex) in dataModel.getTag(currentTab)?.items" :key="item.id"
             tabindex="0" draggable="true" @dragenter.self.prevent="dragenter" @dragleave.self="dragleave"
             @dragover.prevent @dragstart="dragstart($event, itemIndex)" @drop.prevent="dragdrop($event, itemIndex)"
             @keydown="handleKeyBoard" @contextmenu.prevent="handleContextMenu($event, itemIndex)">
@@ -226,10 +210,12 @@ ul.content::-webkit-scrollbar-thumb {
     transition: all 0.5s ease;
 }
 
-.menu {
+.topMenu {
     transition: transform 0.12s ease, opacity 0.12s ease, visibility 0.12s ease;
     transform-origin: top left;
     transform: scale(0.9);
+    visibility: hidden;
+    opacity: 0;
 
     &.active {
         visibility: visible;

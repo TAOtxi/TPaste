@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, inject, computed } from 'vue'
-import { MenuItem } from '@/model/menu'
+import type { Ref } from 'vue'
+import { MenuItem, buildData } from '@/model/menu'
 import type { MenuItemInterface } from '@/model/menu'
 
 const props = defineProps({
@@ -9,31 +10,34 @@ const props = defineProps({
         default: 'auto'
     },
     data: {
-        type: [Array<Array<MenuItemInterface>>, Array<MenuItemInterface>, Array<Array<MenuItem>>, null],
-        default: []
+        type: [Array<Array<Ref<MenuItemInterface>>>, Array<Ref<MenuItemInterface>>,
+        Array<Array<MenuItemInterface>>, Array<MenuItemInterface>, null],
+        default: null
     },
-    index: {
+    itemIndex: {
         type: Number,
         default: -1
     }
 })
 
-const active = defineModel('active', {
+const topActive = defineModel('topActive', {
     type: Boolean,
     default: false,
     required: true
 })
 
-const menu = computed(() => {
-    return MenuItem.buildData(props.data)
-})
+const menu: {
+    menu: Ref<MenuItem>,
+    subMenu: MenuItemInterface[] | MenuItemInterface[][] | Ref<MenuItemInterface>[] | Ref<MenuItemInterface>[][] | null | undefined
+}[][] | null = buildData(props.data)
+
 
 function handleClick(e: MouseEvent, item: MenuItem) {
     if (item.disabled || item.isSubMenu) {
         return
     }
-    item.handler?.(props.index)
-    active.value = false
+    item.handler?.(props.itemIndex)
+    topActive.value = false
 }
 
 const subMenuStatus = ref({
@@ -49,23 +53,26 @@ function handleMouseEnter(e: MouseEvent, item: MenuItem) {
     const element = e.target as HTMLElement
     subMenuStatus.value.x = element.offsetWidth - 5
     subMenuStatus.value.y = element.offsetTop - 5
+    subMenuStatus.value.active = true
 }
-
-onMounted(() => {
-})
 
 </script>
 
 <template>
-    <ul class="menu" :style="{ width: props.menuWidth }" @click.stop>
+    <ul class="menu" :style="{ width: props.menuWidth }" @click.stop v-if="menu">
         <div class="block" v-for="block in menu">
-            <li :class="['menuItem', { 'disabled': item.disabled }]" v-for="item in block"
-                @click="handleClick($event, item)" @mouseenter="handleMouseEnter($event, item)">
-                <img class="leftIcon" :src="item.leftIcon">
-                <span class="text">{{ item.name }}</span>
-                <img class="rightIcon" v-show="item.beSelected || item.isSubMenu" :src="item.rightIcon" />
-                <context-menu class="subMenu" v-if="item.isSubMenu" :data="item.subMenu" :index="props.index" v-model:active="active"
-                    :style="{ top: `${subMenuStatus.y}px`, left: `${subMenuStatus.x}px` }"></context-menu>
+            <li :class="['menuItem', { 'disabled': item.menu.value.disabled }]" v-for="item in block"
+                @click="handleClick($event, item.menu.value)" @mouseenter="handleMouseEnter($event, item.menu.value)"
+                @mouseleave="subMenuStatus.active = false">
+                <img class="leftIcon" :src="item.menu.value.leftIcon">
+                <span class="text">{{ item.menu.value.name }}</span>
+                <img class="rightIcon" v-show="item.menu.value.beSelected || item.menu.value.isSubMenu" :src="item.menu.value.rightIcon" />
+                <Transition name="menu-animation">
+                    <context-menu class="subMenu" v-show="subMenuStatus.active && item.menu.value.isSubMenu" :data="item.subMenu"
+                        :itemIndex="props.itemIndex" v-model:topActive="topActive"
+                        :style="{ top: `${subMenuStatus.y}px`, left: `${subMenuStatus.x}px` }">
+                    </context-menu>
+                </Transition>
             </li>
         </div>
     </ul>
@@ -77,11 +84,11 @@ ul.menu {
     z-index: 999;
     min-width: 150px;
     top: 0;
-    opacity: 0;
+    // opacity: 0;
     left: 100%;
-    pointer-events: none;
+    // pointer-events: none;
     background-color: var(--MenuBackgroundColor);
-    visibility: hidden;
+    // visibility: hidden;
     display: flex;
     cursor: default;
     flex-direction: column;
@@ -129,28 +136,27 @@ ul.menu {
 
             &.disabled {
                 // color: #B0B0B0;
-                cursor: default;
+                cursor: not-allowed;
                 opacity: 0.5;
                 // filter: brightness(0) invert(69%) sepia(0%) saturate(0%) hue-rotate(0deg);
             }
 
             &:hover:not(.disabled) {
                 background-color: var(--MenuHoverBackgroundColor);
-
-                &>.subMenu {
-                    visibility: visible;
-                    opacity: 1;
-                    transform: translateX(0);
-                    pointer-events: auto;
-                }
-            }
-
-            .subMenu {
-                transition: all 0.12s ease;
-                transform-origin: top left;
-                transform: translateX(-10px);
             }
         }
     }
+}
+
+.menu-animation-enter-active,
+.menu-animation-leave-active {
+    transition: all 0.12s ease;
+}
+
+.menu-animation-enter-from,
+.menu-animation-leave-to {
+    z-index: 0;
+    opacity: 0;
+    transform: translatex(-10px);
 }
 </style>

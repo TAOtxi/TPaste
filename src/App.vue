@@ -8,14 +8,14 @@ import { getStyleModelInstance } from './model/style'
 const dataModel = getDataModelInstance()
 const styleModel = getStyleModelInstance()
 
-const currentIndex = ref(0)
-provide('currentIndex', computed({
+const currentTab = ref(0)
+provide('currentTab', computed({
     get() {
-        return currentIndex.value
+        return currentTab.value
     },
     set(value) {
         if (value >= 0 && value < dataModel.getTagLen()) {
-            currentIndex.value = value
+            currentTab.value = value
         }
     }
 }))

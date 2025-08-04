@@ -1,37 +1,28 @@
 import { getRandomIcon } from '@/utils/test'
-import { isRef, unref } from 'vue'
-import type { Ref } from 'vue'
+import { computed, isRef, unref } from 'vue'
+import type { ComputedRef, Ref } from 'vue'
 
-function isMenuItemInterfaceArray(arr: any): arr is MenuItemInterface[] {
-    return Array.isArray(arr) && (arr.length !== 0 && typeof arr[0].name === 'string')
+function is2dArray(arr: any): arr is any[][] {
+    return Array.isArray(arr) && (arr.length !== 0 && arr.every(item => Array.isArray(item)))
 }
 
-function isMenuItemInterface2DArray(arr: any): arr is MenuItemInterface[][] {
-    return Array.isArray(arr)
-        && (arr.length !== 0 && Array.isArray(arr[0]))
-        && (arr[0].length !== 0 && typeof arr[0][0].name === 'string'
-            && !(arr[0][0] instanceof MenuItem))
-}
-
-function isMenuItem2DArray(arr: any): arr is MenuItem[][] {
-    return Array.isArray(arr)
-        && (arr.length !== 0 && Array.isArray(arr[0]))
-        && (arr[0].length !== 0 && arr[0][0] instanceof MenuItem)
+function isMenuItemInterface(item: any): item is MenuItemInterface {
+    return typeof item.name === 'string'
 }
 
 
 interface MenuItemInterface {
     name: string
-    leftIcon?: string
-    rightIcon?: string
-    handler?: (arg?: any) => void
+    leftIcon?: string | null
+    rightIcon?: string | null
+    handler?: ((arg?: any) => void) | null
     disabled?: boolean
-    key?: string
+    key?: string | null
     beSelected?: boolean
-    subMenu?: MenuItemInterface[][] | MenuItemInterface[] | Ref<MenuItemInterface[]> | Ref<MenuItemInterface[][]>
+    subMenu?: MenuItemInterface[][] | MenuItemInterface[] | Ref<MenuItemInterface>[] | Ref<MenuItemInterface>[][] | null
 }
 
-class MenuItem {
+class MenuItem implements MenuItemInterface {
     name: string
     leftIcon: string
     rightIcon: string
@@ -39,9 +30,7 @@ class MenuItem {
     disabled: boolean
     key: string | null
     beSelected: boolean
-    subMenu: MenuItem[][] | null
     isSubMenu: boolean
-    activeSubMenu: boolean
 
     constructor(item: MenuItemInterface) {
         this.name = item.name
@@ -49,10 +38,8 @@ class MenuItem {
         this.key = item.key ?? null
         this.handler = item.handler ?? null
         this.beSelected = item.beSelected ?? false
-        this.activeSubMenu = false
 
-        this.subMenu = MenuItem.buildData(unref(item.subMenu) ?? null)
-        this.isSubMenu = !!this.subMenu
+        this.isSubMenu = !!item.subMenu
         if (item.rightIcon) {
             this.rightIcon = item.rightIcon
         }
@@ -67,26 +54,45 @@ class MenuItem {
         // 如果不是二级菜单且没带处理函数就禁用
         this.disabled = item.disabled ?? (!this.isSubMenu && !this.handler);
     }
+}
 
-    static buildData(data: MenuItemInterface[] | MenuItemInterface[][] | MenuItem[][] | null) {
-        if (isMenuItemInterfaceArray(data)) {
-            return [data.map(item => new MenuItem(item))]
-        }
-        if (isMenuItemInterface2DArray(data)) {
-            return data.map(block =>
-                block.map(item => new MenuItem(item))
-            )
-        }
-        if (isMenuItem2DArray(data)) {
-            return data
-        }
+function buildData(data: MenuItemInterface[] | MenuItemInterface[][] | Ref<MenuItemInterface>[] |
+    Ref<MenuItemInterface>[][] | null) {
+    if (is2dArray(data)) {
+        return data.map(block => block.map(item => {
+            if (isMenuItemInterface(item)) {
+                return { menu: computed(() => new MenuItem(item)), subMenu: item.subMenu }
+            }
+            if (isRef(item)) {
+                return { menu: computed(() => new MenuItem(item.value)), subMenu: item.value.subMenu }
+            }
+            console.warn('buildData 未处理的数据类型', item)
+            return null
+        }).filter(item => item !== null))
+    }
+    if (Array.isArray(data)) {
+        return [data.map(item => {
+            if (isMenuItemInterface(item)) {
+                return { menu: computed(() => new MenuItem(item)), subMenu: item.subMenu }
+            }
+            if (isRef(item)) {
+                return { menu: computed(() => new MenuItem(item.value)), subMenu: item.value.subMenu }
+            }
+            console.warn('buildData 未处理的数据类型', item)
+            return null
+        }).filter(item => item !== null)]
+    }
+    if (!data) {
         return null
     }
+    console.warn('buildData 未处理的数据类型', data)
+    return null
 }
 
 
 export {
-    MenuItem
+    MenuItem,
+    buildData
 }
 
 export type { MenuItemInterface }
