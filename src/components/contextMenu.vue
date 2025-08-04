@@ -84,11 +84,8 @@ ul.menu {
     z-index: 999;
     min-width: 150px;
     top: 0;
-    // opacity: 0;
     left: 100%;
-    // pointer-events: none;
     background-color: var(--MenuBackgroundColor);
-    // visibility: hidden;
     display: flex;
     cursor: default;
     flex-direction: column;

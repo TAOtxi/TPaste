@@ -10,15 +10,15 @@ onMounted(() => {
 
 
 <template>
-    <div>
+    <div class="page">
         <tabbar />
         <content />
     </div>
 </template>
 
 <style lang="scss" scoped>
-div {
-    padding: 0 5px;
+div.page {
     height: calc(100% - 40px);
+    overflow: hidden;
 }
 </style>

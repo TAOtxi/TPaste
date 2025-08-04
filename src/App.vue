@@ -30,25 +30,27 @@ function changeHeight(e: WheelEvent) {
         newValue = 20
     }
     styleModel.setStyle('ContentItemTextHeight', `${newValue}px`)
+    document.body.style = styleModel.stylesheet.value
 }
 
 const theme = ref('default')
-useTest(-70, -150, '切换主题', () => {
+useTest('切换主题', () => {
     if (theme.value === 'default') {
         theme.value = 'dark'
     } else {
         theme.value = 'default'
     }
     styleModel.toggleTheme(theme.value)
-    document.body.style.backgroundColor = styleModel.getStyle('BackgroundColor')
+    document.body.style = styleModel.stylesheet.value
 })
 onMounted(() => {
     test()
+    document.body.style = styleModel.stylesheet.value
 })
 </script>
 
 <template>
-    <div id="window" class="center window" @contextmenu.prevent :style="styleModel.stylesheet.value">
+    <div id="window" class="center window" @contextmenu.prevent>
         <header>
             <span @wheel="changeHeight">𝑻-𝑷𝒂𝒔𝒕𝒆</span>
         </header>
@@ -57,11 +59,6 @@ onMounted(() => {
 </template>
 
 <style lang="scss" scoped>
-button {
-    position: absolute;
-    top: 250px;
-    left: 100px;
-}
 
 .window {
     padding: 10px 0;
@@ -70,7 +67,6 @@ button {
     border-radius: var(--BorderRadius);
     background-color: var(--AppBackgroundColor);
     box-shadow: 0 0 7px rgba(0, 0, 0, 0.5);
-    background-color: var(--AppBackgroundColor);
     color: var(--FontColor);
 }
 

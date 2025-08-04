@@ -46,12 +46,19 @@ function handleKeyBoard(e: KeyboardEvent) {
     }
 }
 
-function dragenter(e: DragEvent) {
+function dragStart(e: DragEvent, fromTag: number) {
+    if (e.dataTransfer) {
+        e.dataTransfer.setData('tabIndex', fromTag.toString())
+        e.dataTransfer.setData('from', 'tab')
+    }
+}
+
+function dragEnter(e: DragEvent) {
     const toTarget = e.target as HTMLElement
     toTarget.classList.add('drag-enter')
 }
 
-function dragleave(e: DragEvent) {
+function dragLeave(e: DragEvent) {
     const fromTarget = e.target as HTMLElement
     const toTarget = e.relatedTarget as HTMLElement
     if (fromTarget.contains(toTarget)) {
@@ -60,7 +67,7 @@ function dragleave(e: DragEvent) {
     fromTarget.classList.remove('drag-enter')
 }
 
-function drop(e: DragEvent, tagIndex: number) {
+async function dragDrop(e: DragEvent, targetTag: number) {
     const dropTarget = e.currentTarget as HTMLElement
     dropTarget.classList.remove('drag-enter')
     if (e.dataTransfer === null) {
@@ -69,13 +76,21 @@ function drop(e: DragEvent, tagIndex: number) {
     const from = e.dataTransfer.getData('from')
     if (from === 'content') {
         const itemIndex = parseInt(e.dataTransfer.getData('itemIndex'))
-        if (currentTab.value === tagIndex) {
+        if (currentTab.value === targetTag) {
             return
         }
-        dataModel.moveItemToOtherTag(currentTab.value, tagIndex, itemIndex)
+        dataModel.moveItemToOtherTag(currentTab.value, targetTag, itemIndex)
         // scrollToTab(0, headIndex)
     }
-
+    else if (from === 'tab') {
+        const fromTag = parseInt(e.dataTransfer.getData('tabIndex'))
+        if (fromTag === targetTag) {
+            return
+        }
+        dataModel.moveTag(fromTag, targetTag)
+        await nextTick()
+        scrollToTab(0, targetTag)
+    }
 }
 
 onMounted(() => {
@@ -85,10 +100,10 @@ onMounted(() => {
 
 <template>
     <ul id="tabbar" class="tabbar" @wheel="scrollToTab($event.deltaY)" tabindex="-1">
-        <li class="tabItem" v-for="(item, headIndex) in dataModel.getData()" :key="item.tagId"
+        <li class="tabItem" v-for="(item, headIndex) in dataModel.getData()" :key="item.tagId" draggable="true"
             @click="scrollToTab(0, headIndex)" :class="{ active: currentTab === headIndex }"
-            @keydown.enter="scrollToTab(0, headIndex)" @dragover.prevent @dragenter.self.prevent="dragenter"
-            @dragleave.self="dragleave" @drop.prevent="drop($event, headIndex)">
+            @dragstart="dragStart($event, headIndex)" @keydown.enter="scrollToTab(0, headIndex)" @dragover.prevent
+            @dragenter.self.prevent="dragEnter" @dragleave.self="dragLeave" @drop.prevent="dragDrop($event, headIndex)">
             <span>{{ item.tag }}</span>
         </li>
     </ul>
@@ -104,7 +119,7 @@ onMounted(() => {
     scrollbar-width: none;
     text-wrap: nowrap;
     padding-bottom: 2px;
-    margin: 0 15px 10px 15px;
+    margin: 0 20px 10px 20px;
 
     li.tabItem {
         flex: 0 0 auto;

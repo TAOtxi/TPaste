@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { getDataModelInstance } from '@/model/data';
-import { ref, onMounted, computed, inject, onBeforeUnmount, nextTick } from 'vue'
+import { ref, onMounted, computed, inject, onBeforeUnmount, nextTick, watch } from 'vue'
 import { isOutOfBoundFromEvent, outPutPosition, useEventListener } from '@/utils/function'
 import contextMenu from '@/components/contextMenu.vue'
 import type { Ref, WritableComputedRef } from 'vue'
@@ -11,21 +11,21 @@ const dataModel = getDataModelInstance()
 const currentTab = inject('currentTab') as WritableComputedRef<number, number>
 
 
-function dragstart(e: DragEvent, fromIndex: number) {
+function dragStart(e: DragEvent, fromIndex: number) {
     if (e.dataTransfer) {
         e.dataTransfer.setData('itemIndex', fromIndex.toString())
         e.dataTransfer.setData('from', 'content')
     }
 }
 
-function dragenter(e: DragEvent) {
+function dragEnter(e: DragEvent) {
     const enterElement = e.target as HTMLElement
     enterElement.classList.add('drag-enter')
 
     // TODO: create enter swap animation
 }
 
-function dragleave(e: DragEvent) {
+function dragLeave(e: DragEvent) {
     const fromTarget = e.target as HTMLElement
     const toTarget = e.relatedTarget as HTMLElement
     if (fromTarget.contains(toTarget)) {
@@ -34,7 +34,7 @@ function dragleave(e: DragEvent) {
     fromTarget.classList.remove('drag-enter')
 }
 
-async function dragdrop(e: DragEvent, toIndex: number) {
+async function dragDrop(e: DragEvent, toIndex: number) {
     if (e.dataTransfer === null) {
         return
     }
@@ -110,9 +110,9 @@ const menu = ref<{
             { name: '预览', handler: () => { }, },
             {
                 name: '标签',
-                subMenu: [dataModel.getData().map((item, idx) => computed(() => ({
-                    name: item.tag, beSelected: idx === currentTab.value, disabled: idx === currentTab.value, handler: (itemIndex: number) => {
-                        dataModel.moveItemToOtherTag(currentTab.value, itemIndex, idx)
+                subMenu: [dataModel.getData().map((item, headIndex) => computed(() => ({
+                    name: item.tag, beSelected: headIndex === currentTab.value, disabled: headIndex === currentTab.value, handler: (itemIndex: number) => {
+                        dataModel.moveItemToOtherTag(currentTab.value, headIndex, itemIndex)
                     }
                 })))]
             },
@@ -133,10 +133,20 @@ const menu = ref<{
     ]
 })
 
-useTest(80, -150, '测试', () => {
+useTest('测试', () => {
     const data = dataModel.getData()
     data[0].tag = Date.now().toString()
     // menu.value.data[0][0].name = 'TeST'
+})
+
+const moveDirection = ref('contentToLeft')
+watch(currentTab, (newValue, oldValue) => {
+    if (oldValue > newValue) {
+        moveDirection.value = 'contentToRight'
+    }
+    else if (oldValue < newValue) {
+        moveDirection.value = 'contentToLeft'
+    }
 })
 </script>
 
@@ -144,22 +154,24 @@ useTest(80, -150, '测试', () => {
     <contextMenu :class="['topMenu', { 'active': menu.active }]" :itemIndex="menu.itemIndex" :data="menu.data"
         v-model:topActive="menu.active" :style="{ left: `${menu.x}px`, top: `${menu.y}px` }">
     </contextMenu>
-    <TransitionGroup tag="ul" name="drag" class="content" id="content">
-        <li class="contentItem" v-for="(item, itemIndex) in dataModel.getTag(currentTab)?.items" :key="item.id"
-            tabindex="0" draggable="true" @dragenter.self.prevent="dragenter" @dragleave.self="dragleave"
-            @dragover.prevent @dragstart="dragstart($event, itemIndex)" @drop.prevent="dragdrop($event, itemIndex)"
-            @keydown="handleKeyBoard" @contextmenu.prevent="handleContextMenu($event, itemIndex)">
-            <span class="text">{{ item.text }}</span>
-        </li>
-    </TransitionGroup>
+    <Transition :name="moveDirection">
+        <TransitionGroup tag="ul" name="drag" class="content" id="content" :key="currentTab">
+            <li class="contentItem" v-for="(item, itemIndex) in dataModel.getTag(currentTab)?.items" :key="item.id"
+                tabindex="0" draggable="true" @dragenter.self.prevent="dragEnter" @dragleave.self="dragLeave"
+                @dragover.prevent @dragstart="dragStart($event, itemIndex)" @drop.prevent="dragDrop($event, itemIndex)"
+                @keydown="handleKeyBoard" @contextmenu.prevent="handleContextMenu($event, itemIndex)">
+                <span class="text">{{ item.text }}</span>
+            </li>
+        </TransitionGroup>
+    </Transition>
 </template>
 
 <style lang="scss" scoped>
 ul.content {
-    height: calc(100% - 39px);
-    width: 100%;
+    height: calc(var(--AppHeight) - 20px - var(--TitleHeight) - 40px);
     padding: 5px 15px;
-    overflow-y: auto;
+    margin: 0 5px;
+    overflow-y: scroll;
 
     li.contentItem {
         line-height: 1.6;
@@ -224,4 +236,29 @@ ul.content::-webkit-scrollbar-thumb {
         pointer-events: auto;
     }
 }
+
+.contentToRight-enter-from,
+.contentToLeft-leave-to {
+    opacity: 0;
+    transform: translateX(-40%);
+}
+
+.contentToLeft-enter-from,
+.contentToRight-leave-to {
+    opacity: 0;
+    transform: translateX(40%);
+}
+
+.contentToLeft-enter-active,
+.contentToLeft-leave-active,
+.contentToRight-enter-active,
+.contentToRight-leave-active {
+    transition: all 0.2s ease-in-out;
+}
+
+.contentToLeft-leave-active,
+.contentToRight-leave-active {
+    // position: absolute;
+}
+
 </style>

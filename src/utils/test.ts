@@ -26,47 +26,59 @@ function getRandomIcon() {
     return basePath + iconList[index]
 }
 
-// div {
-//     position: absolute;
-//     min-width: 70px;
-//     min-height: 30px;
-//     border-radius: 8px;
-//     padding: 5px 10px;
-//     outline: none;
-//     box-shadow: 2px 1px 7px rgba(0, 0, 0, 0.5);
-//     background-color: var(--BackgroundColor);
-//     cursor: pointer;
-//     display: flex;
-//     justify-content: center;
-//     align-items: center;
-
-//     &:hover {
-//         outline: 1px dashed var(--FoucsColor);
-//     }
-// }
-
 import { onMounted, onUnmounted, onBeforeUnmount } from 'vue'
-function useTest(x: number, y: number, text: string, callback: (arg?: any) => void) {
-    const button = document.createElement('div')
+function createButtonBar() {
+    if (document.querySelector('#test-button-bar')) {
+        return document.querySelector('#test-button-bar')
+    }
+    const bar = document.createElement('div')
+    bar.id = 'test-button-bar'
+    bar.style = `
+        position: absolute;
+        top: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        height: 40px;
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.1);
+        outline: 1px solid var(--ButtonBorderColor);
+    `
+    document.body.appendChild(bar)
+    return bar
+}
+
+function useTest(text: string, callback: (arg?: any) => void) {
+    const bar = createButtonBar()
+    const button = document.createElement('button')
     const span = document.createElement('span')
-    button.style.position = 'absolute'
-    button.style.left = x + 'px'
-    button.style.top = y + 'px'
-    button.style.borderRadius = '8px'
-    button.style.padding = '5px 10px'
-    button.style.boxShadow = '2px 1px 7px rgba(0, 0, 0, 0.5)'
-    button.style.backgroundColor = 'var(--BackgroundColor)'
-    button.style.cursor = 'pointer'
-    button.style.display = 'flex'
-    button.style.justifyContent = 'center'
-    button.style.alignItems = 'center'
     span.textContent = text
+    button.style = `
+        height: 100%;
+        width: 100px;
+        overflow: hidden;
+        padding: 5px 10px;
+        background-color: var(--BackgroundColor);
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: var(--ButtonFontColor);
+        outline: 1px solid var(--ButtonBorderColor);
+        border: none;
+    `
 
     const mouseenter = () => {
-        button.style.outline = '1px dashed var(--FoucsColor)'
+        button.style.color = 'var(--ButtonHoverFontColor)';
+        button.style.backgroundColor = 'var(--ButtonHoverBackgroundColor)';
     }
     const mouseleave = () => {
-        button.style.outline = 'none'
+        button.style.color = 'var(--ButtonFontColor)';
+        button.style.backgroundColor = 'var(--BackgroundColor)';
     }
 
     onMounted(() => {
@@ -74,7 +86,7 @@ function useTest(x: number, y: number, text: string, callback: (arg?: any) => vo
         button.addEventListener('mouseenter', mouseenter)
         button.addEventListener('mouseleave', mouseleave)
         button.appendChild(span)
-        document.getElementById('window')?.appendChild(button)
+        bar?.appendChild(button)
     })
 
     onUnmounted(() => {

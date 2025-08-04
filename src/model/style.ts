@@ -19,6 +19,11 @@ interface StyleConfig {
     MenuBackgroundColor: string
     MenuHoverBackgroundColor: string
     MenuDivideBackgroundColor: string
+    ButtonFontColor: string
+    ButtonBorderColor: string
+    ButtonHoverFontColor: string
+    ButtonHoverBorderColor: string
+    ButtonHoverBackgroundColor: string
     Themes?: Record<string, Partial<Omit<StyleConfig, "Themes">>>
 }
 
@@ -42,12 +47,22 @@ const defaultStyle: StyleConfig = {
     MenuBackgroundColor: '#FDFCFC',
     MenuHoverBackgroundColor: '#F0F0F0',
     MenuDivideBackgroundColor: '#EEEEEE',
+    ButtonFontColor: 'rgb(96, 98, 102)',
+    ButtonBorderColor: 'rgb(220, 223, 230)',
+    ButtonHoverFontColor: 'rgb(64, 158, 255)',
+    ButtonHoverBorderColor: 'rgb(33, 61, 91)',
+    ButtonHoverBackgroundColor: 'rgb(236, 245, 255)',
+
 
     Themes: {
         dark: {
             FontColor: 'rgba(235, 235, 245, 0.6)',
             FoucsColor: '#569CD6',
             BackgroundColor: '#1D1D1D',
+            ButtonFontColor: 'rgb(207, 211, 220)',
+            ButtonBorderColor: 'rgb(76, 77, 79)',
+            ButtonHoverBorderColor: 'rgb(198, 226, 255)',
+            ButtonHoverBackgroundColor: 'rgb(24, 34, 43)',
             AppBackgroundColor: '#1F1F1F',
             MenuBackgroundColor: '#1B1C1C',
             ContentItemFontColor: '$FontColor',
