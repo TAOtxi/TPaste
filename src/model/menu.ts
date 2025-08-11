@@ -1,6 +1,8 @@
 import { getRandomIcon } from '@/utils/test'
-import { computed, isRef, unref } from 'vue'
+import { computed, isRef, onMounted, onUnmounted, ref, unref } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
+import { Pic, Right, CheckSmall } from '@icon-park/vue-next'
+import type { Icon } from '@icon-park/vue-next/lib/runtime'
 
 function is2dArray(arr: any): arr is any[][] {
     return Array.isArray(arr) && (arr.length !== 0 && arr.every(item => Array.isArray(item)))
@@ -13,8 +15,8 @@ function isMenuItemInterface(item: any): item is MenuItemInterface {
 
 interface MenuItemInterface {
     name: string
-    leftIcon?: string | null
-    rightIcon?: string | null
+    leftIcon?: Icon | null
+    rightIcon?: Icon | null
     handler?: ((arg?: any) => void) | null
     disabled?: boolean
     key?: string | null
@@ -24,8 +26,8 @@ interface MenuItemInterface {
 
 class MenuItem implements MenuItemInterface {
     name: string
-    leftIcon: string
-    rightIcon: string
+    leftIcon: Icon
+    rightIcon: Icon
     handler: ((arg?: any) => void) | null
     disabled: boolean
     key: string | null
@@ -34,7 +36,7 @@ class MenuItem implements MenuItemInterface {
 
     constructor(item: MenuItemInterface) {
         this.name = item.name
-        this.leftIcon = item.leftIcon ?? getRandomIcon()
+        this.leftIcon = item.leftIcon ?? Pic
         this.key = item.key ?? null
         this.handler = item.handler ?? null
         this.beSelected = item.beSelected ?? false
@@ -44,10 +46,10 @@ class MenuItem implements MenuItemInterface {
             this.rightIcon = item.rightIcon
         }
         else if (this.isSubMenu) {
-            this.rightIcon = './src/assets/images/right.svg'
+            this.rightIcon = Right
         }
         else {
-            this.rightIcon = './src/assets/images/check-small.svg'
+            this.rightIcon = CheckSmall
         }
 
         // 如果是二级菜单就不禁用
@@ -89,10 +91,46 @@ function buildData(data: MenuItemInterface[] | MenuItemInterface[][] | Ref<MenuI
     return null
 }
 
+function useMenu() {
+    const menuStatus = ref({
+        active: false,
+        itemIndex: -1,
+        x: 0,
+        y: 0,
+    })
+
+    function handleMenuClick(e: MouseEvent, index: number) {
+        menuStatus.value.active = true
+        menuStatus.value.itemIndex = index
+        const windowElement = document.getElementById('window') as HTMLElement
+        const rect = windowElement.getBoundingClientRect()
+        menuStatus.value.x = e.clientX - rect.left
+        menuStatus.value.y = e.clientY - rect.top
+    }
+
+    function handleMenuClose() {
+        menuStatus.value.active = false
+    }
+
+    onMounted(() => {
+        document.addEventListener('click', handleMenuClose)
+    })
+    onUnmounted(() => {
+        document.removeEventListener('click', handleMenuClose)
+    })
+
+
+    return {
+        menuStatus,
+        handleMenuClick,
+        handleMenuClose
+    }
+}
 
 export {
     MenuItem,
-    buildData
+    buildData,
+    useMenu
 }
 
 export type { MenuItemInterface }

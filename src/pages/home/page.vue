@@ -18,6 +18,7 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 div.page {
+    position: relative;
     height: calc(100% - 40px);
     overflow: hidden;
 }

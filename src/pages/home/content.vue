@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { getDataModelInstance } from '@/model/data';
-import { ref, onMounted, computed, inject, onBeforeUnmount, nextTick, watch } from 'vue'
+import { ref, onMounted, computed, inject, nextTick, watch } from 'vue'
 import { isOutOfBoundFromEvent, outPutPosition, useEventListener } from '@/utils/function'
 import contextMenu from '@/components/contextMenu.vue'
 import type { Ref, WritableComputedRef } from 'vue'
-import type { MenuItemInterface } from '@/model/menu'
+import { useMenu, type MenuItemInterface } from '@/model/menu'
 import { useTest } from '@/utils/test';
+import { BringForward, Delete, PreviewOpen, TagOne } from '@icon-park/vue-next'
+
 
 const dataModel = getDataModelInstance()
 const currentTab = inject('currentTab') as WritableComputedRef<number, number>
@@ -75,63 +77,45 @@ function handleKeyBoard(e: KeyboardEvent) {
     }
 }
 
-function handleContextMenu(e: MouseEvent, index: number) {
-    menu.value.active = true
-    menu.value.itemIndex = index
-    const windowElement = document.getElementById('window') as HTMLElement
-    const rect = windowElement.getBoundingClientRect()
-    menu.value.x = e.clientX - rect.left
-    menu.value.y = e.clientY - rect.top
-}
 
-useEventListener(document, 'click', (e: MouseEvent) => {
-    menu.value.active = false
-})
+
+
+
 onMounted(() => {
     const content = document.getElementById('content')
     const firstChild = content?.firstElementChild as HTMLElement
     firstChild?.focus()
 })
 
+const { menuStatus, handleMenuClick } = useMenu()
 
-const menu = ref<{
-    active: boolean
-    itemIndex: number
-    x: number
-    y: number
-    data: MenuItemInterface[] | MenuItemInterface[][] | null
-}>({
-    active: false,
-    itemIndex: -1,
-    x: 0,
-    y: 0,
-    data: [
-        [
-            { name: '预览', handler: () => { }, },
-            {
-                name: '标签',
-                subMenu: [dataModel.getData().map((item, headIndex) => computed(() => ({
-                    name: item.tag, beSelected: headIndex === currentTab.value, disabled: headIndex === currentTab.value, handler: (itemIndex: number) => {
-                        dataModel.moveItemToOtherTag(currentTab.value, headIndex, itemIndex)
-                    }
-                })))]
-            },
-        ], [
-            {
-                name: '移到最上面', handler: (itemIndex: number) => {
-                    dataModel.moveItem(currentTab.value, itemIndex, 0)
+
+const menuData: MenuItemInterface[] | MenuItemInterface[][] | null = [
+    [
+        { name: '预览', leftIcon: PreviewOpen, handler: () => { }, },
+        {
+            name: '标签', leftIcon: TagOne,
+            subMenu: [dataModel.getData().map((item, headIndex) => computed(() => ({
+                name: item.tag, beSelected: headIndex === currentTab.value, disabled: headIndex === currentTab.value, handler: (itemIndex: number) => {
+                    dataModel.moveItemToOtherTag(currentTab.value, headIndex, itemIndex)
                 }
-            },
-        ],
-        [
-            {
-                name: '删除', handler: (itemIndex: number) => {
-                    dataModel.deleteItem(currentTab.value, itemIndex)
-                }
+            })))]
+        },
+    ], [
+        {
+            name: '移到最上面', leftIcon: BringForward, handler: (itemIndex: number) => {
+                dataModel.moveItem(currentTab.value, itemIndex, 0)
             }
-        ]
+        },
+    ],
+    [
+        {
+            name: '删除', leftIcon: Delete, handler: (itemIndex: number) => {
+                dataModel.deleteItem(currentTab.value, itemIndex)
+            }
+        }
     ]
-})
+]
 
 useTest('测试', () => {
     const data = dataModel.getData()
@@ -151,15 +135,15 @@ watch(currentTab, (newValue, oldValue) => {
 </script>
 
 <template>
-    <contextMenu :class="['topMenu', { 'active': menu.active }]" :itemIndex="menu.itemIndex" :data="menu.data"
-        v-model:topActive="menu.active" :style="{ left: `${menu.x}px`, top: `${menu.y}px` }">
+    <contextMenu :class="['topMenu', { 'active': menuStatus.active }]" :itemIndex="menuStatus.itemIndex" :data="menuData"
+        v-model:topActive="menuStatus.active" :style="{ left: `${menuStatus.x}px`, top: `${menuStatus.y}px` }">
     </contextMenu>
     <Transition :name="moveDirection">
         <TransitionGroup tag="ul" name="drag" class="content" id="content" :key="currentTab">
             <li class="contentItem" v-for="(item, itemIndex) in dataModel.getTag(currentTab)?.items" :key="item.id"
                 tabindex="0" draggable="true" @dragenter.self.prevent="dragEnter" @dragleave.self="dragLeave"
                 @dragover.prevent @dragstart="dragStart($event, itemIndex)" @drop.prevent="dragDrop($event, itemIndex)"
-                @keydown="handleKeyBoard" @contextmenu.prevent="handleContextMenu($event, itemIndex)">
+                @keydown="handleKeyBoard" @contextmenu.prevent="handleMenuClick($event, itemIndex)">
                 <span class="text">{{ item.text }}</span>
             </li>
         </TransitionGroup>
@@ -168,10 +152,11 @@ watch(currentTab, (newValue, oldValue) => {
 
 <style lang="scss" scoped>
 ul.content {
-    height: calc(var(--AppHeight) - 20px - var(--TitleHeight) - 40px);
+    height: calc(100% - 40px);
     padding: 5px 15px;
     margin: 0 5px;
-    overflow-y: scroll;
+    overflow-y: auto;
+    overflow-x: hidden;
 
     li.contentItem {
         line-height: 1.6;
@@ -192,6 +177,7 @@ ul.content {
 
         &:hover {
             cursor: pointer;
+            // background-color: var(--ContentItemHoverBackgroundColor);
             outline: 1px dashed var(--FoucsColor);
         }
 
@@ -258,7 +244,6 @@ ul.content::-webkit-scrollbar-thumb {
 
 .contentToLeft-leave-active,
 .contentToRight-leave-active {
-    // position: absolute;
+    position: absolute;
 }
-
 </style>

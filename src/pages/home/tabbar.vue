@@ -3,6 +3,8 @@ import { getDataModelInstance } from '@/model/data';
 import { ref, inject, onMounted, nextTick } from 'vue'
 import { isOutOfBoundFromEvent, outPutPosition } from '@/utils/function'
 import type { ComputedRef, Ref, WritableComputedRef } from 'vue'
+import contextMenu from '@/components/contextMenu.vue'
+import { useMenu, type MenuItemInterface } from '@/model/menu'
 
 const dataModel = getDataModelInstance()
 const currentTab = inject('currentTab') as WritableComputedRef<number, number>
@@ -29,9 +31,11 @@ async function scrollToTab(deltaY: number = 0, index?: number) {
             behavior: 'smooth',
             inline: 'center'
         })
-        const content = document.getElementById('content') as HTMLElement
-        const firstChild = content.firstElementChild as HTMLElement
-        firstChild?.focus()
+        setTimeout(() => {
+            const content = document.getElementById('content') as HTMLElement
+            const firstChild = content.firstElementChild as HTMLElement
+            firstChild?.focus()
+        }, 210)
     }
 }
 
@@ -93,15 +97,26 @@ async function dragDrop(e: DragEvent, targetTag: number) {
     }
 }
 
+const { menuStatus, handleMenuClick } = useMenu()
+const menuData: MenuItemInterface[] | MenuItemInterface[][] | null = [
+    { name: '添加标签', handler: () => { }, },
+    { name: '移到最左边', handler: () => { }, },
+    { name: '更改标签名称', handler: () => { }, },
+    { name: '删除标签', handler: () => { }, },
+]
 onMounted(() => {
     document.addEventListener('keydown', handleKeyBoard)
 })
 </script>
 
 <template>
+    <contextMenu :class="['topMenu', { 'active': menuStatus.active }]" :itemIndex="menuStatus.itemIndex" :data="menuData"
+        v-model:topActive="menuStatus.active" :style="{ left: `${menuStatus.x}px`, top: `${menuStatus.y}px` }">
+    </contextMenu>
     <ul id="tabbar" class="tabbar" @wheel="scrollToTab($event.deltaY)" tabindex="-1">
         <li class="tabItem" v-for="(item, headIndex) in dataModel.getData()" :key="item.tagId" draggable="true"
             @click="scrollToTab(0, headIndex)" :class="{ active: currentTab === headIndex }"
+            @contextmenu.prevent="handleMenuClick($event, headIndex)"
             @dragstart="dragStart($event, headIndex)" @keydown.enter="scrollToTab(0, headIndex)" @dragover.prevent
             @dragenter.self.prevent="dragEnter" @dragleave.self="dragLeave" @drop.prevent="dragDrop($event, headIndex)">
             <span>{{ item.tag }}</span>
@@ -139,6 +154,21 @@ onMounted(() => {
         span:hover {
             cursor: pointer;
         }
+    }
+}
+
+.topMenu {
+    transition: transform 0.12s ease, opacity 0.12s ease, visibility 0.12s ease;
+    transform-origin: top left;
+    transform: scale(0.9);
+    visibility: hidden;
+    opacity: 0;
+
+    &.active {
+        visibility: visible;
+        opacity: 1;
+        transform: scale(1);
+        pointer-events: auto;
     }
 }
 </style>

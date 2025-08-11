@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { ref, provide, computed, onMounted, watch } from 'vue'
+import { ref, provide, computed, onMounted } from 'vue'
 import { getDataModelInstance } from '@/model/data'
 import homePage from '@/pages/home/page.vue'
+import settingPage from '@/pages/settings/page.vue'
 import { test, useTest } from '@/utils/test'
 import { getStyleModelInstance } from './model/style'
+import '@icon-park/vue-next/styles/index.css';
 
 const dataModel = getDataModelInstance()
 const styleModel = getStyleModelInstance()
 
-const currentTab = ref(0)
+const currentTab = ref(-1)
 provide('currentTab', computed({
     get() {
         return currentTab.value
@@ -43,22 +45,37 @@ useTest('切换主题', () => {
     styleModel.toggleTheme(theme.value)
     document.body.style = styleModel.stylesheet.value
 })
-onMounted(() => {
-    test()
+onMounted(async () => {
+    await test()
     document.body.style = styleModel.stylesheet.value
 })
+
+import clickButton from '@/components/clickButton.vue'
 </script>
 
 <template>
+    <div class="test-container">
+        <clickButton :size="30">这是一个按钮</clickButton>
+    </div>
     <div id="window" class="center window" @contextmenu.prevent>
         <header>
-            <span @wheel="changeHeight">𝑻-𝑷𝒂𝒔𝒕𝒆</span>
+            <span @wheel="changeHeight" @click="() => {if (currentTab === -1) {currentTab = 0} else {currentTab = -1}}">𝑻-𝑷𝒂𝒔𝒕𝒆</span>
         </header>
-        <homePage />
+        <homePage v-show="currentTab >= 0" />
+        <settingPage v-show="currentTab === -1" />
     </div>
 </template>
 
 <style lang="scss" scoped>
+.test-container {
+    position: absolute;
+    width: 300px;
+    height: 600px;
+    padding: 20px;
+    top: 50px;
+    left: 50px;
+    outline: 1px dashed black;
+}
 
 .window {
     padding: 10px 0;
@@ -82,4 +99,8 @@ header {
         font-weight: bold;
     }
 }
+</style>
+
+<style>
+@import './assets/main.css';
 </style>

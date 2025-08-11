@@ -64,9 +64,9 @@ function handleMouseEnter(e: MouseEvent, item: MenuItem) {
             <li :class="['menuItem', { 'disabled': item.menu.value.disabled }]" v-for="item in block"
                 @click="handleClick($event, item.menu.value)" @mouseenter="handleMouseEnter($event, item.menu.value)"
                 @mouseleave="subMenuStatus.active = false">
-                <img class="leftIcon" :src="item.menu.value.leftIcon">
+                <component :is="item.menu.value.leftIcon" class="leftIcon" :size="15" />
                 <span class="text">{{ item.menu.value.name }}</span>
-                <img class="rightIcon" v-show="item.menu.value.beSelected || item.menu.value.isSubMenu" :src="item.menu.value.rightIcon" />
+                <component :is="item.menu.value.rightIcon" class="rightIcon" :size="15" v-show="item.menu.value.beSelected || item.menu.value.isSubMenu" />
                 <Transition name="menu-animation">
                     <context-menu class="subMenu" v-show="subMenuStatus.active && item.menu.value.isSubMenu" :data="item.subMenu"
                         :itemIndex="props.itemIndex" v-model:topActive="topActive"
@@ -119,13 +119,8 @@ ul.menu {
             font-size: var(--ContentItemFontSize);
             color: var(--ContentItemFontColor);
 
-            img.leftIcon,
-            img.rightIcon {
-                height: 15px;
-            }
-
             span.text {
-                width: 70%;
+                width: 80%;
                 text-overflow: ellipsis;
                 overflow: hidden;
                 text-wrap: nowrap;

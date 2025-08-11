@@ -35,7 +35,7 @@ function createButtonBar() {
     bar.id = 'test-button-bar'
     bar.style = `
         position: absolute;
-        top: 40px;
+        top: 120px;
         left: 50%;
         transform: translateX(-50%);
         height: 40px;
@@ -104,7 +104,7 @@ interface a {
     test?: string
 }
 
-function test() {
+async function test() {
 }
 
 export {
