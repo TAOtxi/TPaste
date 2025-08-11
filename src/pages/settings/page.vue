@@ -1,9 +1,18 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import switchButton from '@/components/switchButton.vue';
 import clickButton from '@/components/clickButton.vue';
 
 onMounted(() => {
+})
+
+
+const historyMaxNum = ref(500)
+const expireDay = ref(30)
+
+const appStyle = ref({
+    width: 357,
+    height: 500,
 })
 </script>
 
@@ -13,12 +22,42 @@ onMounted(() => {
         <div class="block">
             <div class="item">
                 <span>深色模式</span>
-                <switchButton :size="52" />
+                <switchButton :size="50" />
             </div>
             <div class="divider"></div>
             <div class="item">
                 <span>深色模式</span>
-                <switchButton :size="52" />
+                <switchButton :size="50" />
+            </div>
+        </div>
+        <div class="block">
+            <div class="item">
+                <span>历史最大条数</span>
+                <div class="flex-row">
+                    <inputNumber :size="95" :min="10" :max="2000" :step="100" v-model="historyMaxNum" /><span>条</span>
+                </div>
+            </div>
+            <div class="divider"></div>
+            <div class="item">
+                <span>过期时间</span>
+                <div class="flex-row">
+                    <inputNumber :size="95" :min="1" :max="365" :step="7" v-model="expireDay" /><span>天</span>
+                </div>
+            </div>
+        </div>
+        <div class="block">
+            <div class="item">
+                <span>软件宽度</span>
+                <div class="flex-row">
+                    <inputNumber :size="95" :min="50" :max="1920" :step="10" v-model="appStyle.width" /><span>px</span>
+                </div>
+            </div>
+            <div class="divider"></div>
+            <div class="item">
+                <span>软件高度</span>
+                <div class="flex-row">
+                    <inputNumber :size="95" :min="50" :max="1080" :step="10" v-model="appStyle.height" /><span>px</span>
+                </div>
             </div>
         </div>
         <div class="block">
@@ -26,7 +65,6 @@ onMounted(() => {
                 <span>剪贴板数据</span>
                 <clickButton class="button" :size="30" buttonStyle="primary">导入数据</clickButton>
                 <clickButton class="button" :size="30" buttonStyle="primary">导出数据</clickButton>
-
             </div>
         </div>
     </div>
@@ -40,7 +78,8 @@ div.page {
     flex-direction: column;
     gap: 20px;
     align-items: center;
-    padding: 20px 20px;
+    padding: 10px 20px;
+    overflow-y: auto;
 
     .block {
         width: 100%;
@@ -70,7 +109,19 @@ div.page {
         }
 
     }
+}
 
+.flex-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
 
+.flex-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
 }
 </style>

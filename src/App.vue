@@ -43,19 +43,19 @@ useTest('切换主题', () => {
         theme.value = 'default'
     }
     styleModel.toggleTheme(theme.value)
-    document.body.style = styleModel.stylesheet.value
+    document.documentElement.style = styleModel.stylesheet.value
 })
 onMounted(async () => {
     await test()
-    document.body.style = styleModel.stylesheet.value
+    document.documentElement.style = styleModel.stylesheet.value
 })
 
-import clickButton from '@/components/clickButton.vue'
+import inputNumber from '@/components/inputNumber.vue'
 </script>
 
 <template>
     <div class="test-container">
-        <clickButton :size="30">这是一个按钮</clickButton>
+        <inputNumber :size="100" :min="0" :max="100" :step="10" />
     </div>
     <div id="window" class="center window" @contextmenu.prevent>
         <header>

@@ -10,6 +10,7 @@ declare module 'vue' {
   export interface GlobalComponents {
     ClickButton: typeof import('./src/components/clickButton.vue')['default']
     ContextMenu: typeof import('./src/components/contextMenu.vue')['default']
+    InputNumber: typeof import('./src/components/inputNumber.vue')['default']
     Switch: typeof import('./src/components/switch.vue')['default']
     SwitchButton: typeof import('./src/components/switchButton.vue')['default']
   }

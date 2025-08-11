@@ -30,7 +30,7 @@ function handleClick() {
 <template>
     <button role="switch" :aria-selected="active"
         :class="['switch-button', { 'active': active, 'disabled': props.disabled }]"
-        :style="{ width: `${props.size}px`, padding: `${props.size / 15}px` }" @click="handleClick">
+        :style="{ width: `${props.size}px`, padding: `${props.size * 0.05}px` }" @click="handleClick">
         <div class="circle"></div>
     </button>
 </template>

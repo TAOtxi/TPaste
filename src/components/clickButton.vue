@@ -68,4 +68,9 @@ function handleClick(e: MouseEvent) {
     }
 }
 
+.disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
 </style>
