@@ -5,7 +5,7 @@ import type { Reactive, Ref } from 'vue'
 const MAX_LEN: number = 500
 
 interface DataInterface {
-    tagId: number,
+    tagId: string,
     tag: string,
     items: {
         id: string,
@@ -16,7 +16,7 @@ interface DataInterface {
 
 const data: DataInterface[] = [
     {
-        tagId: 0,
+        tagId: '0',
         tag: '最近',
         items: [
             { id: "100", text: "生命和死亡都是可以搬运的。", timestamp: 1734238451.5267167 },
@@ -129,59 +129,59 @@ const data: DataInterface[] = [
         ]
     },
     {
-        tagId: 1,
+        tagId: '1',
         tag: '常用',
         items: [
             { id: "1001", text: "有情人终成眷属，没钱人亲眼目睹。", timestamp: 1734238297.465009 },
         ]
     },
     {
-        tagId: 2,
+        tagId: '2',
         tag: '最近',
         items: []
     },
     {
-        tagId: 3,
+        tagId: '3',
         tag: '收藏',
         items: []
     },
     {
-        tagId: 4,
+        tagId: '4',
         tag: '自定义',
         items: []
     },
     {
-        tagId: 5,
+        tagId: '5',
         tag: '自定义',
         items: []
     },
     {
-        tagId: 6,
+        tagId: '6',
         tag: '自定义',
         items: []
     },
     {
-        tagId: 7,
+        tagId: '7',
         tag: '自定义',
         items: []
     },
     {
-        tagId: 8,
+        tagId: '8',
         tag: '自定义',
         items: []
     },
     {
-        tagId: 9,
+        tagId: '9',
         tag: '自定义',
         items: []
     },
     {
-        tagId: 10,
+        tagId: '10',
         tag: '自定义',
         items: []
     },
     {
-        tagId: 11,
+        tagId: '11',
         tag: '自定义',
         items: []
     },
@@ -243,7 +243,7 @@ class DataModel {
 
         itemList.unshift({
             id: crypto.randomUUID(),
-            text: text.trim(),
+            text: text,
             timestamp: Date.now(),
         })
 
@@ -257,7 +257,7 @@ class DataModel {
         if (!this.checkTagIndexBounds(tagIdx)) {
             return false;
         }
-        this.data[tagIdx].tag = tag
+        this.data[tagIdx].tag = tag.trim()
         return true;
     }
 
@@ -266,7 +266,7 @@ class DataModel {
         if (!item) {
             return false;
         }
-        item.text = text.trim()
+        item.text = text
         item.timestamp = Date.now()
         return true;
     }
@@ -279,15 +279,23 @@ class DataModel {
         return itemList.splice(itemIdx, 1)[0]
     }
 
-    addTag(tag: string) {
+    addTag(tag: string, afterTagIdx: number = -1) {
         if (tag.trim() === '') {
             return false;
         }
-        this.data.push({
-            tagId: this.data.length + Math.random(),
-            tag,
-            items: [],
-        })
+        if (afterTagIdx < 0) {
+            this.data.push({
+                tagId: crypto.randomUUID(),
+                tag: tag.trim(),
+                items: [],
+            })
+        } else {
+            this.data.splice(afterTagIdx + 1, 0, {
+                tagId: crypto.randomUUID(),
+                tag: tag.trim(),
+                items: [],
+            })
+        }
         return true;
     }
 
@@ -318,6 +326,9 @@ class DataModel {
     }
 
     swapItem(tagIdx: number, itemIdx_1: number, itemIdx_2: number) {
+        if (itemIdx_1 === itemIdx_2) {
+            return false;
+        }
         const itemList = this.getTag(tagIdx)?.items
         if (!itemList) {
             return false;
@@ -342,9 +353,8 @@ class DataModel {
         if (!this.checkItemIndexBounds(tagIdx, fromItemIdx) || !this.checkItemIndexBounds(tagIdx, toItemIdx)) {
             return false;
         }
-        const tmp = itemList[fromItemIdx]
-        itemList[fromItemIdx] = itemList[toItemIdx]
-        itemList[toItemIdx] = tmp
+        const item = itemList.splice(fromItemIdx, 1)[0]
+        itemList.splice(toItemIdx, 0, item)
         return true;
     }
 

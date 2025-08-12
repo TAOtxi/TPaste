@@ -114,6 +114,7 @@ function useMenu() {
 
     onMounted(() => {
         document.addEventListener('click', handleMenuClose)
+
     })
     onUnmounted(() => {
         document.removeEventListener('click', handleMenuClose)

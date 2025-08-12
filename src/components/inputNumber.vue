@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, useTemplateRef } from 'vue'
+import type { Ref } from 'vue'
 import { Minus, Plus } from '@icon-park/vue-next';
 
 const props = defineProps({
@@ -26,18 +27,25 @@ const props = defineProps({
 })
 
 const value = defineModel({
-    type: Number,
-    default: 0
+    default: 0,
+    type: Number
 })
 
+
+const inputRef = useTemplateRef('inputRef')
 function handleClick(step: number) {
-    if (value.value + step < props.min) {
-        value.value = props.min
-    } else if (value.value + step > props.max) {
-        value.value = props.max
-    } else {
-        value.value += step
+    if (!inputRef.value) {
+        return
     }
+    const inputValue = parseInt(inputRef.value.value)
+    if (inputValue + step < props.min) {
+        inputRef.value.value = props.min.toString()
+    } else if (inputValue + step > props.max) {
+        inputRef.value.value = props.max.toString()
+    } else {
+        inputRef.value.value = (inputValue + step).toString()
+    }
+    value.value = parseInt(inputRef.value.value)
 }
 
 </script>
@@ -48,8 +56,8 @@ function handleClick(step: number) {
         <div class="icon" @click="handleClick(-props.step)">
             <Minus />
         </div>
-        <input type="number" :min="props.min" :max="props.max" :step="props.step" v-model="value" :name="props.name"
-            @change="handleClick(0)" />
+        <input type="number" ref="inputRef" :min="props.min" :max="props.max" :step="props.step" :name="props.name"
+            :value="value" @change="handleClick(0)" />
         <div class="icon" @click="handleClick(props.step)">
             <Plus />
         </div>

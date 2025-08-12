@@ -10,7 +10,7 @@ import '@icon-park/vue-next/styles/index.css';
 const dataModel = getDataModelInstance()
 const styleModel = getStyleModelInstance()
 
-const currentTab = ref(-1)
+const currentTab = ref(0)
 provide('currentTab', computed({
     get() {
         return currentTab.value
@@ -24,30 +24,17 @@ provide('currentTab', computed({
 
 function changeHeight(e: WheelEvent) {
     const oldHeight = styleModel.getStyle('ContentItemTextHeight')
-    if (oldHeight === 'auto') {
+    if (oldHeight.value === 'auto') {
         return
     }
-    let newValue = parseInt(oldHeight) + e.deltaY * 0.05
-    if (newValue + 20 < parseInt(styleModel.getStyle('ContentItemMinHeight'))) {
+    let newValue = parseInt(oldHeight.value) + e.deltaY * 0.05
+    if (newValue + 20 < parseInt(styleModel.getStyle('ContentItemMinHeight').value)) {
         newValue = 20
     }
-    styleModel.setStyle('ContentItemTextHeight', `${newValue}px`)
-    document.body.style = styleModel.stylesheet.value
+    oldHeight.value = `${newValue}px`
 }
-
-const theme = ref('default')
-useTest('切换主题', () => {
-    if (theme.value === 'default') {
-        theme.value = 'dark'
-    } else {
-        theme.value = 'default'
-    }
-    styleModel.toggleTheme(theme.value)
-    document.documentElement.style = styleModel.stylesheet.value
-})
 onMounted(async () => {
     await test()
-    document.documentElement.style = styleModel.stylesheet.value
 })
 
 import inputNumber from '@/components/inputNumber.vue'
@@ -85,6 +72,7 @@ import inputNumber from '@/components/inputNumber.vue'
     background-color: var(--AppBackgroundColor);
     box-shadow: 0 0 7px rgba(0, 0, 0, 0.5);
     color: var(--FontColor);
+    transition: width 0.3s, height 0.3s;
 }
 
 header {

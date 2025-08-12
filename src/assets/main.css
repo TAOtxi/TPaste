@@ -10,6 +10,10 @@ html, body, div, span, h1, h2, h3, p, a, img, ul, li {
     padding: 0;
 }
 
+button, input, optgroup, select, textarea {
+    all: unset;
+}
+
 body {
     background-color: var(--BackgroundColor);
     color: var(--FontColor);
@@ -45,3 +49,4 @@ li {
     left: 50%;
     transform: translateX(-50%);
 }
+

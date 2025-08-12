@@ -21,6 +21,14 @@ function dragStart(e: DragEvent, fromIndex: number) {
 }
 
 function dragEnter(e: DragEvent) {
+    if (e.dataTransfer === null) {
+        return
+    }
+    const from = e.dataTransfer.getData('from')
+    if (from !== 'content') {
+        return
+    }
+
     const enterElement = e.target as HTMLElement
     enterElement.classList.add('drag-enter')
 
@@ -79,8 +87,6 @@ function handleKeyBoard(e: KeyboardEvent) {
 
 
 
-
-
 onMounted(() => {
     const content = document.getElementById('content')
     const firstChild = content?.firstElementChild as HTMLElement
@@ -92,7 +98,13 @@ const { menuStatus, handleMenuClick } = useMenu()
 
 const menuData: MenuItemInterface[] | MenuItemInterface[][] | null = [
     [
-        { name: '预览', leftIcon: PreviewOpen, handler: () => { }, },
+        {
+            name: '适应文本', leftIcon: PreviewOpen, handler: (itemIndex: number) => {
+                const content = document.getElementById('content') as HTMLElement
+                const item = content.children[itemIndex] as HTMLElement
+                item.classList.toggle('expand')
+            },
+        },
         {
             name: '标签', leftIcon: TagOne,
             subMenu: [dataModel.getData().map((item, headIndex) => computed(() => ({
@@ -117,11 +129,6 @@ const menuData: MenuItemInterface[] | MenuItemInterface[][] | null = [
     ]
 ]
 
-useTest('测试', () => {
-    const data = dataModel.getData()
-    data[0].tag = Date.now().toString()
-    // menu.value.data[0][0].name = 'TeST'
-})
 
 const moveDirection = ref('contentToLeft')
 watch(currentTab, (newValue, oldValue) => {
@@ -135,8 +142,9 @@ watch(currentTab, (newValue, oldValue) => {
 </script>
 
 <template>
-    <contextMenu :class="['topMenu', { 'active': menuStatus.active }]" :itemIndex="menuStatus.itemIndex" :data="menuData"
-        v-model:topActive="menuStatus.active" :style="{ left: `${menuStatus.x}px`, top: `${menuStatus.y}px` }">
+    <contextMenu :class="['topMenu', { 'active': menuStatus.active }]" :itemIndex="menuStatus.itemIndex"
+        :data="menuData" v-model:topActive="menuStatus.active"
+        :style="{ left: `${menuStatus.x}px`, top: `${menuStatus.y}px` }">
     </contextMenu>
     <Transition :name="moveDirection">
         <TransitionGroup tag="ul" name="drag" class="content" id="content" :key="currentTab">
@@ -185,12 +193,17 @@ ul.content {
             outline: 1px dashed var(--FoucsColor);
         }
 
+        &.expand span.text {
+            height: auto;
+        }
+
         span.text {
             display: block;
             overflow: hidden;
             height: var(--ContentItemTextHeight);
             color: var(--ContentItemFontColor);
             font-size: var(--ContentItemFontSize);
+            transition: all 0.3s ease;
         }
     }
 }

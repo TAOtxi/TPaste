@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { getDataModelInstance } from '@/model/data';
 import { ref, inject, onMounted, nextTick } from 'vue'
-import { isOutOfBoundFromEvent, outPutPosition } from '@/utils/function'
 import type { ComputedRef, Ref, WritableComputedRef } from 'vue'
 import contextMenu from '@/components/contextMenu.vue'
 import { useMenu, type MenuItemInterface } from '@/model/menu'
@@ -92,36 +91,93 @@ async function dragDrop(e: DragEvent, targetTag: number) {
             return
         }
         dataModel.moveTag(fromTag, targetTag)
-        await nextTick()
-        scrollToTab(0, targetTag)
+
+        currentTab.value = targetTag
+        // await nextTick()
+        // scrollToTab(0, targetTag)
     }
 }
 
+import { Add, RunLeft, Edit, Delete } from '@icon-park/vue-next'
 const { menuStatus, handleMenuClick } = useMenu()
-const menuData: MenuItemInterface[] | MenuItemInterface[][] | null = [
-    { name: '添加标签', handler: () => { }, },
-    { name: '移到最左边', handler: () => { }, },
-    { name: '更改标签名称', handler: () => { }, },
-    { name: '删除标签', handler: () => { }, },
+const menuData: MenuItemInterface[] = [
+    { name: '添加标签', leftIcon: Add, handler: addTag, },
+    { name: '移到最左边', leftIcon: RunLeft, handler: (headIndex: number) => { dataModel.moveTag(headIndex, 0); scrollToTab(0, 0) }, },
+    { name: '更改标签名称', leftIcon: Edit, handler: (headIndex: number) => { setEditable(headIndex, true) }, },
+    { name: '删除标签', leftIcon: Delete, handler: (headIndex: number) => { dataModel.deleteTag(headIndex) }, },
+
 ]
+
+async function addTag(headIndex: number) {
+    dataModel.addTag('新标签', headIndex)
+
+    await nextTick()
+    setEditable(headIndex + 1, true)
+}
+
+function setEditable(headIndex: number, editable: boolean) {
+    const tabbar = document.getElementById('tabbar') as HTMLElement
+    const tab = tabbar.children[headIndex] as HTMLElement
+
+    if (editable) {
+        tab.setAttribute('contenteditable', 'true')
+        tab.scrollIntoView({
+            behavior: 'smooth',
+            inline: 'center'
+        })
+        currentTab.value = headIndex
+
+        const range = document.createRange();
+        range.selectNodeContents(tab);
+
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+
+        tab.focus()
+    } else {
+        tab.removeAttribute('contenteditable')
+    }
+    return tab
+}
+
+function handleBlur(headIndex: number) {
+    const tab = setEditable(headIndex, false)
+    dataModel.updateTag(headIndex, tab.textContent || '新标签')
+}
+
+function handleTransitionEnd(e: TransitionEvent, headIndex: number) {
+    if (currentTab.value !== headIndex) {
+        return
+    }
+
+    const target = e.target as HTMLElement
+    target.scrollIntoView({
+        behavior: 'smooth',
+        inline: 'center'
+    })
+}
+
 onMounted(() => {
     document.addEventListener('keydown', handleKeyBoard)
 })
 </script>
 
 <template>
-    <contextMenu :class="['topMenu', { 'active': menuStatus.active }]" :itemIndex="menuStatus.itemIndex" :data="menuData"
-        v-model:topActive="menuStatus.active" :style="{ left: `${menuStatus.x}px`, top: `${menuStatus.y}px` }">
+    <contextMenu :class="['topMenu', { 'active': menuStatus.active }]" :itemIndex="menuStatus.itemIndex"
+        :data="menuData" v-model:topActive="menuStatus.active"
+        :style="{ left: `${menuStatus.x}px`, top: `${menuStatus.y}px` }">
     </contextMenu>
-    <ul id="tabbar" class="tabbar" @wheel="scrollToTab($event.deltaY)" tabindex="-1">
+    <TransitionGroup tag="ul" name="drag" id="tabbar" class="tabbar" @wheel="scrollToTab($event.deltaY)" tabindex="-1">
         <li class="tabItem" v-for="(item, headIndex) in dataModel.getData()" :key="item.tagId" draggable="true"
-            @click="scrollToTab(0, headIndex)" :class="{ active: currentTab === headIndex }"
-            @contextmenu.prevent="handleMenuClick($event, headIndex)"
-            @dragstart="dragStart($event, headIndex)" @keydown.enter="scrollToTab(0, headIndex)" @dragover.prevent
-            @dragenter.self.prevent="dragEnter" @dragleave.self="dragLeave" @drop.prevent="dragDrop($event, headIndex)">
+            @transitionend="handleTransitionEnd($event, headIndex)" @click="scrollToTab(0, headIndex)"
+            :class="{ active: currentTab === headIndex }" @blur="handleBlur(headIndex)"
+            @contextmenu.prevent="handleMenuClick($event, headIndex)" @dragstart="dragStart($event, headIndex)"
+            @keydown.enter="scrollToTab(0, headIndex)" @dragover.prevent @dragenter.self.prevent="dragEnter"
+            @dragleave.self="dragLeave" @drop.prevent="dragDrop($event, headIndex)">
             <span>{{ item.tag }}</span>
         </li>
-    </ul>
+    </TransitionGroup>
 </template>
 
 <style lang="scss" scoped>
@@ -170,5 +226,9 @@ onMounted(() => {
         transform: scale(1);
         pointer-events: auto;
     }
+}
+
+.drag-move {
+    transition: all 0.5s ease;
 }
 </style>

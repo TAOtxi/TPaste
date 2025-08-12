@@ -59,7 +59,7 @@ function handleMouseEnter(e: MouseEvent, item: MenuItem) {
 </script>
 
 <template>
-    <ul class="menu" :style="{ width: props.menuWidth }" @click.stop v-if="menu">
+    <ul v-if="menu" class="menu" :style="{ width: props.menuWidth }" @click.stop>
         <div class="block" v-for="block in menu">
             <li :class="['menuItem', { 'disabled': item.menu.value.disabled }]" v-for="item in block"
                 @click="handleClick($event, item.menu.value)" @mouseenter="handleMouseEnter($event, item.menu.value)"

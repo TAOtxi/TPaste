@@ -1,4 +1,4 @@
-import { ref, computed } from "vue"
+import { computed, ref, type Ref } from "vue"
 
 interface StyleConfig {
     BorderRadius: string
@@ -94,32 +94,87 @@ const defaultStyle: StyleConfig = {
 }
 
 class StyleModel {
-    private styleConfig = ref<StyleConfig>({ ...defaultStyle })
-    public stylesheet = computed(() => {
-        let css: string = ''
+    private styleConfig: Ref<StyleConfig> = ref({ ...defaultStyle })
+    private timer: number | null = null
+    styleToCss(saveToFile: boolean = false) {
+        let css: string = 'html {\n'
         for (let key in this.styleConfig.value) {
             let value = this.styleConfig.value[key as keyof StyleConfig];
             if (typeof value === 'string') {
-                css += `--${key}: ${value};\n`
+                css += `\t--${key}: ${value};\n`
             }
         }
+        css += '}\n'
+        for (let key in this.styleConfig.value['Themes']) {
+            css += `\n.${key} {\n`
+            let theme = this.styleConfig.value['Themes'][key]
+            for (let key in theme) {
+                let value = theme[key as keyof StyleConfig['Themes']]
+                css += `\t--${key}: ${value};\n`
+            }
+            css += '}\n'
+        }
+
         css = css.replace(/\$[a-zA-Z0-9_]+/g, (match) => {
-            return this.getStyle(match.slice(1) as Exclude<keyof StyleConfig, "Themes">)
+            return `var(--${match.slice(1)})`
         })
-        return css
-    })
+        if (document.querySelector('style#custom-style')) {
+            document.querySelector('style#custom-style')!.textContent = css
+            return
+        }
+        const style = document.createElement('style')
+        style.id = 'custom-style'
+        style.textContent = css
+        document.head.appendChild(style)
+    }
+
+    delayChange(dalayTime: number = 1000) {
+        if (this.timer) {
+            clearTimeout(this.timer)
+        }
+        this.timer = setTimeout(() => {
+            this.timer = null
+            this.styleToCss()
+        }, dalayTime)
+    }
 
     constructor() {
         this.loadStyle()
+        this.styleToCss()
     }
 
-    setStyle(name: Exclude<keyof StyleConfig, "Themes">, value: string) {
+    setStyle<K extends Exclude<keyof StyleConfig, "Themes">>(name: K, value: StyleConfig[K], delayTime: number = 500) {
         this.styleConfig.value[name] = value
+        document.documentElement.style.setProperty(`--${name}`, value)
+        this.delayChange(delayTime)
+    }
+    getStyle<K extends Exclude<keyof StyleConfig, "Themes">>(name: K) {
+        return computed({
+            set: (value: StyleConfig[K]) => {
+                this.setStyle(name, value)
+            },
+            get: () => {
+                return this.styleConfig.value[name]
+            }
+        })
     }
 
-    getStyle(name: Exclude<keyof StyleConfig, "Themes">) {
-        return this.styleConfig.value[name]
+    getStyleWithoutUnit<K extends Exclude<keyof StyleConfig, "Themes">>(name: K, unit: string = 'px') {
+        return computed({
+            set: (value: StyleConfig[K]) => {
+                this.setStyle(name, value + unit)
+            },
+            get: () => {
+                return parseInt(this.styleConfig.value[name].replace(unit, ''))
+            }
+        })
     }
+
+    getThemeList() {
+        return Object.keys(this.styleConfig.value['Themes'] || {})
+    }
+
+
 
     loadStyle() {
         // TODO
@@ -129,25 +184,6 @@ class StyleModel {
             ...defaultStyle,
             ...this.styleConfig.value
         }
-    }
-
-    toggleTheme(theme: string) {
-        if (theme.toLowerCase() === 'default') {
-            this.styleConfig.value = {
-                ...defaultStyle
-            }
-            return true
-        }
-
-        const themeConfig = this.styleConfig.value.Themes?.[theme]
-        if (themeConfig) {
-            this.styleConfig.value = {
-                ...defaultStyle,
-                ...themeConfig
-            }
-            return true
-        }
-        return false
     }
 }
 

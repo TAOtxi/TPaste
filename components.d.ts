@@ -11,6 +11,7 @@ declare module 'vue' {
     ClickButton: typeof import('./src/components/clickButton.vue')['default']
     ContextMenu: typeof import('./src/components/contextMenu.vue')['default']
     InputNumber: typeof import('./src/components/inputNumber.vue')['default']
+    SelectButton: typeof import('./src/components/selectButton.vue')['default']
     Switch: typeof import('./src/components/switch.vue')['default']
     SwitchButton: typeof import('./src/components/switchButton.vue')['default']
   }

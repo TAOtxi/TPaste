@@ -38,7 +38,6 @@ function handleClick() {
 
 <style lang="scss" scoped>
 .switch-button {
-    all: unset;
     box-sizing: border-box;
     display: block;
     aspect-ratio: 2 / 1;

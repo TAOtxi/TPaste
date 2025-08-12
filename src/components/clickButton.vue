@@ -40,7 +40,6 @@ function handleClick(e: MouseEvent) {
 
 <style lang="scss" scoped>
 .click-button {
-    all: unset;
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -72,5 +71,4 @@ function handleClick(e: MouseEvent) {
     opacity: 0.5;
     cursor: default;
 }
-
 </style>
