@@ -128,7 +128,7 @@ class StyleModel {
         document.head.appendChild(style)
     }
 
-    delayChange(dalayTime: number = 1000) {
+    delayChange(dalayTime: number = 2000) {
         if (this.timer) {
             clearTimeout(this.timer)
         }
@@ -143,7 +143,7 @@ class StyleModel {
         this.styleToCss()
     }
 
-    setStyle<K extends Exclude<keyof StyleConfig, "Themes">>(name: K, value: StyleConfig[K], delayTime: number = 500) {
+    setStyle<K extends Exclude<keyof StyleConfig, "Themes">>(name: K, value: StyleConfig[K], delayTime: number = 2000) {
         this.styleConfig.value[name] = value
         document.documentElement.style.setProperty(`--${name}`, value)
         this.delayChange(delayTime)

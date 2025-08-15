@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeMount, onMounted, ref, watch } from 'vue'
-import switchButton from '@/components/switchButton.vue';
+import { computed, onMounted, ref } from 'vue'
 import selectButton from '@/components/selectButton.vue';
 import clickButton from '@/components/clickButton.vue';
 import inputNumber from '@/components/inputNumber.vue'
 import { getStyleModelInstance } from '@/model/style'
 import { getConfigModelInstance } from '@/model/config'
+import { useI18n } from 'vue-i18n'
+const { t, locale } = useI18n()
 
 const styleModel = getStyleModelInstance()
 const configModel = getConfigModelInstance()
@@ -15,25 +16,17 @@ const theme = configModel.getConfig('theme')
 const themeList = computed(() => {
     return styleModel.getThemeList()
 })
-const options = ref([
+const themeOptions = ref([
     { text: 'default', handle: () => { document.documentElement.className = 'default'; theme.value = 'default' } },
     ...themeList.value.map(item => ({ text: item, handle: () => { document.documentElement.className = item; theme.value = item } }))
 ])
 
 const language = configModel.getConfig('language')
-const languageList = ['zh-CN', 'en-US']
+
+
+const { availableLocales } = useI18n()
 const languageOptions = computed(() => {
-    return languageList.map(item => ({ text: item, handle: () => { language.value = item } }))
-})
-
-onBeforeMount(() => {
-    const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (isDarkMode) {
-        document.body.style.backgroundColor = 'black'
-
-        // document.documentElement.className = 'dark'
-        // theme.value = 'dark'
-    }
+    return availableLocales.map(item => ({ text: item, handle: () => { language.value = item, locale.value = item } }))
 })
 
 </script>
@@ -42,43 +35,43 @@ onBeforeMount(() => {
     <div class="page">
         <div class="block">
             <div class="item">
-                <span>界面主题</span>
-                <selectButton :size="16" :options="options">{{ theme }}</selectButton>
+                <span>{{ t('setting.appTheme') }}</span>
+                <selectButton :options="themeOptions" :value="theme"></selectButton>
             </div>
         </div>
         <div class="block">
             <div class="item">
-                <span>历史最大条数</span>
+                <span>{{ t('setting.historyMaxCount') }}</span>
                 <div class="flex-row">
-                    <inputNumber :size="95" :min="10" :max="2000" :step="100"
+                    <inputNumber :min="10" :max="2000" :step="100"
                         v-model="configModel.getConfig('historyMaxCount').value" />
-                    <span>条</span>
+                    <span>{{ t('setting.items') }}</span>
                 </div>
             </div>
             <div class="divider"></div>
             <div class="item">
-                <span>过期时间</span>
+                <span>{{ t('setting.expireTime') }}</span>
                 <div class="flex-row">
-                    <inputNumber :size="95" :min="1" :max="365" :step="7"
-                        v-model="configModel.getConfig('expireDay').value" /><span>天</span>
+                    <inputNumber :min="1" :max="365" :step="7"
+                        v-model="configModel.getConfig('expireDay').value" /><span>{{ t('setting.day') }}</span>
 
                 </div>
             </div>
         </div>
         <div class="block">
             <div class="item">
-                <span>软件宽度</span>
+                <span>{{ t('setting.appWidth') }}</span>
                 <div class="flex-row">
-                    <inputNumber :size="95" :min="250" :max="1920" :step="10"
+                    <inputNumber :min="250" :max="1920" :step="10"
                         v-model="styleModel.getStyleWithoutUnit('AppWidth').value" /><span>px</span>
 
                 </div>
             </div>
             <div class="divider"></div>
             <div class="item">
-                <span>软件高度</span>
+                <span>{{ t('setting.appHeight') }}</span>
                 <div class="flex-row">
-                    <inputNumber :size="95" :min="250" :max="1080" :step="10"
+                    <inputNumber :min="250" :max="1080" :step="10"
                         v-model="styleModel.getStyleWithoutUnit('AppHeight').value" />
                     <span>px</span>
                 </div>
@@ -86,16 +79,18 @@ onBeforeMount(() => {
         </div>
         <div class="block">
             <div class="item">
-                <span>语言设置</span>
-                <selectButton :size="16" :options="languageOptions">{{ language }}</selectButton>
+                <span>{{ t('setting.languageSetting') }}</span>
+                <selectButton :options="languageOptions" :value="language"></selectButton>
             </div>
         </div>
         <div class="block">
             <div class="item">
-                <span>剪贴板数据</span>
+                <span>{{ t('setting.clipboardData') }}</span>
                 <div class="flex-row">
-                    <clickButton class="button" :size="30" buttonStyle="primary">导入数据</clickButton>
-                    <clickButton class="button" :size="30" buttonStyle="primary">导出数据</clickButton>
+                    <clickButton class="button" buttonStyle="primary">{{ t('setting.importData') }}
+                    </clickButton>
+                    <clickButton class="button" buttonStyle="primary">{{ t('setting.exportData') }}
+                    </clickButton>
                 </div>
             </div>
         </div>
@@ -122,12 +117,15 @@ div.page {
         padding: 6px 20px;
         display: flex;
         flex-direction: column;
+        transition: background-color 0.3s;
 
         .item {
             color: var(--ContentItemFontColor);
             width: 100%;
             padding: 5px 0;
             display: flex;
+            row-gap: 10px;
+
             flex-direction: row;
             flex-wrap: wrap;
             align-items: center;
@@ -156,6 +154,7 @@ div.page {
     display: flex;
     flex-direction: row;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
 }
 

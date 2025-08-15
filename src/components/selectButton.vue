@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref, useTemplateRef } from 'vue'
 import { Down } from '@icon-park/vue-next'
 
 
@@ -11,6 +11,10 @@ const props = defineProps({
     options: {
         type: Array<{ text: string, handle: () => void }>,
         default: [{ text: "This is a option", handle: () => { } }]
+    },
+    value: {
+        type: String,
+        default: ''
     }
 })
 
@@ -21,16 +25,33 @@ useEventListener(document, 'click', (e) => {
     expand.value = false
 })
 
+function handleClick(index: number) {
+    if (text.value) {
+        text.value.textContent = props.options[index].text
+    }
+    props.options[index].handle()
+}
+
+const text = useTemplateRef('text')
+onMounted(() => {
+    if (props.value && text.value) {
+        text.value.textContent = props.value
+    }
+    else if (text.value) {
+        text.value.textContent = props.options[0]?.text
+    }
+})
+
 </script>
 
 <template>
-    <div :class="['select-button', { 'expand': expand }]" @click.stop="expand = !expand"  :style="{ fontSize: `${props.size}px` }">
-        <span>
-            <slot></slot>
+    <div :class="['select-button', { 'expand': expand }]" @click.stop="expand = !expand"
+        :style="{ fontSize: `${props.size}px` }">
+        <span ref="text">
         </span>
         <Down />
         <div class="inner">
-            <div class="item" v-for="item in options" @click="item.handle">
+            <div class="item" v-for="(item, index) in options" @click="handleClick(index)">
                 {{ item.text }}
             </div>
         </div>

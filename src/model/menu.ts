@@ -1,7 +1,6 @@
-import { getRandomIcon } from '@/utils/test'
 import { computed, isRef, onMounted, onUnmounted, ref, unref } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
-import { Pic, Right, CheckSmall } from '@icon-park/vue-next'
+import { Pic, Right, CheckSmall, Bookmark, BookOpen, Level, DifferenceSet } from '@icon-park/vue-next'
 import type { Icon } from '@icon-park/vue-next/lib/runtime'
 
 function is2dArray(arr: any): arr is any[][] {
@@ -9,12 +8,18 @@ function is2dArray(arr: any): arr is any[][] {
 }
 
 function isMenuItemInterface(item: any): item is MenuItemInterface {
-    return typeof item.name === 'string'
+    return typeof item.name === 'string' || isRef(item.name)
+
 }
 
+function getRandomIcon() {
+    const icons = [Pic, Bookmark, BookOpen, Level, DifferenceSet]
+    const index = Math.floor(Math.random() * icons.length)
+    return icons[index]
+}
 
 interface MenuItemInterface {
-    name: string
+    name: string | Ref<string>
     leftIcon?: Icon | null
     rightIcon?: Icon | null
     handler?: ((arg?: any) => void) | null
@@ -25,7 +30,7 @@ interface MenuItemInterface {
 }
 
 class MenuItem implements MenuItemInterface {
-    name: string
+    name: string | Ref<string>
     leftIcon: Icon
     rightIcon: Icon
     handler: ((arg?: any) => void) | null
@@ -36,7 +41,7 @@ class MenuItem implements MenuItemInterface {
 
     constructor(item: MenuItemInterface) {
         this.name = item.name
-        this.leftIcon = item.leftIcon ?? Pic
+        this.leftIcon = item.leftIcon ?? getRandomIcon()
         this.key = item.key ?? null
         this.handler = item.handler ?? null
         this.beSelected = item.beSelected ?? false
@@ -114,12 +119,14 @@ function useMenu() {
 
     onMounted(() => {
         document.addEventListener('click', handleMenuClose)
+        document.addEventListener('wheel', handleMenuClose)
+
 
     })
     onUnmounted(() => {
         document.removeEventListener('click', handleMenuClose)
+        document.removeEventListener('wheel', handleMenuClose)
     })
-
 
     return {
         menuStatus,

@@ -8,10 +8,10 @@ interface IConfig {
 }
 
 const defaultConfig: IConfig = {
-    theme: 'default',
+    theme: 'dark',
     historyMaxCount: 500,
     expireDay: 14,
-    language: 'zh-CN',
+    language: '简体中文',
 }
 
 class ConfigModel {

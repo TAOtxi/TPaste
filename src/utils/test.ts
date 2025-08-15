@@ -1,31 +1,3 @@
-const basePath = './src/assets/images/'
-const iconList = [
-    'add-three.svg',
-    'all-application.svg',
-    'add-three.svg',
-    'all-application.svg',
-    'application-effect.svg',
-    'delete-two.svg',
-    'dislike.svg',
-    'email-push.svg',
-    'hamburger-button.svg',
-    'inner-shadow-right.svg',
-    'lightning.svg',
-    'link.svg',
-    'preview-close-one.svg',
-    'setting-two.svg',
-    'code.svg',
-    'edit-one.svg',
-    'layers.svg',
-    'list-checkbox.svg'
-]
-
-
-function getRandomIcon() {
-    const index = Math.floor(Math.random() * iconList.length)
-    return basePath + iconList[index]
-}
-
 import { onMounted, onUnmounted, onBeforeUnmount } from 'vue'
 function createButtonBar() {
     if (document.querySelector('#test-button-bar')) {
@@ -35,7 +7,7 @@ function createButtonBar() {
     bar.id = 'test-button-bar'
     bar.style = `
         position: absolute;
-        top: 120px;
+        top: 100px;
         left: 50%;
         transform: translateX(-50%);
         height: 40px;
@@ -100,15 +72,10 @@ function useTest(text: string, callback: (arg?: any) => void) {
     })
 }
 
-interface a {
-    test?: string
-}
-
 async function test() {
 }
 
 export {
-    getRandomIcon,
     test,
     useTest,
 }

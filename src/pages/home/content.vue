@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { getDataModelInstance } from '@/model/data';
 import { ref, onMounted, computed, inject, nextTick, watch } from 'vue'
-import { isOutOfBoundFromEvent, outPutPosition, useEventListener } from '@/utils/function'
 import contextMenu from '@/components/contextMenu.vue'
-import type { Ref, WritableComputedRef } from 'vue'
+import type { WritableComputedRef } from 'vue'
 import { useMenu, type MenuItemInterface } from '@/model/menu'
-import { useTest } from '@/utils/test';
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { BringForward, Delete, PreviewOpen, TagOne } from '@icon-park/vue-next'
 
 
@@ -21,14 +21,6 @@ function dragStart(e: DragEvent, fromIndex: number) {
 }
 
 function dragEnter(e: DragEvent) {
-    if (e.dataTransfer === null) {
-        return
-    }
-    const from = e.dataTransfer.getData('from')
-    if (from !== 'content') {
-        return
-    }
-
     const enterElement = e.target as HTMLElement
     enterElement.classList.add('drag-enter')
 
@@ -63,7 +55,7 @@ async function dragDrop(e: DragEvent, toIndex: number) {
     dragElement.focus()
 }
 
-function handleKeyBoard(e: KeyboardEvent) {
+function handleKeyDown(e: KeyboardEvent, itemIndex: number) {
     if (e.key !== 'Tab') {
         e.preventDefault()
     }
@@ -83,8 +75,22 @@ function handleKeyBoard(e: KeyboardEvent) {
             nextEle.scrollIntoView({ behavior: 'instant', block: 'center' });
         }
     }
+    else if (e.key === 'Delete') {
+        deleteItem(itemIndex)
+    }
 }
 
+function deleteItem(itemIndex: number) {
+    const content = document.getElementById('content') as HTMLElement
+    const item = content.querySelector(`#content > li:nth-child(${itemIndex + 1})`) as HTMLElement
+
+    item.style.width = content.clientWidth - 30 + 'px'
+    const nextEle = item.nextElementSibling as HTMLElement
+    if (nextEle) {
+        nextEle.focus()
+    }
+    dataModel.deleteItem(currentTab.value, itemIndex)
+}
 
 
 onMounted(() => {
@@ -94,19 +100,17 @@ onMounted(() => {
 })
 
 const { menuStatus, handleMenuClick } = useMenu()
-
-
-const menuData: MenuItemInterface[] | MenuItemInterface[][] | null = [
+const menuData: MenuItemInterface[][] = [
     [
         {
-            name: '适应文本', leftIcon: PreviewOpen, handler: (itemIndex: number) => {
+            name: computed(() => t('content.menu.adaptContent')), leftIcon: PreviewOpen, handler: (itemIndex: number) => {
                 const content = document.getElementById('content') as HTMLElement
                 const item = content.children[itemIndex] as HTMLElement
                 item.classList.toggle('expand')
             },
         },
         {
-            name: '标签', leftIcon: TagOne,
+            name: computed(() => t('content.menu.tag')), leftIcon: TagOne,
             subMenu: [dataModel.getData().map((item, headIndex) => computed(() => ({
                 name: item.tag, beSelected: headIndex === currentTab.value, disabled: headIndex === currentTab.value, handler: (itemIndex: number) => {
                     dataModel.moveItemToOtherTag(currentTab.value, headIndex, itemIndex)
@@ -115,16 +119,14 @@ const menuData: MenuItemInterface[] | MenuItemInterface[][] | null = [
         },
     ], [
         {
-            name: '移到最上面', leftIcon: BringForward, handler: (itemIndex: number) => {
+            name: computed(() => t('content.menu.moveToTop')), leftIcon: BringForward, handler: (itemIndex: number) => {
                 dataModel.moveItem(currentTab.value, itemIndex, 0)
             }
         },
     ],
     [
         {
-            name: '删除', leftIcon: Delete, handler: (itemIndex: number) => {
-                dataModel.deleteItem(currentTab.value, itemIndex)
-            }
+            name: computed(() => t('content.menu.delete')), leftIcon: Delete, handler: deleteItem
         }
     ]
 ]
@@ -139,6 +141,28 @@ watch(currentTab, (newValue, oldValue) => {
         moveDirection.value = 'contentToLeft'
     }
 })
+
+let load = false
+function handleScroll(e: Event) {
+    const target = e.target as HTMLElement
+    if (!load && target.scrollTop + target.clientHeight >= target.scrollHeight - 120) {
+        loadMore()
+    }
+}
+
+
+function loadMore() {
+    load = true
+    setTimeout(() => {
+        dataModel.addItem(currentTab.value, '新的内容', -1)
+        dataModel.addItem(currentTab.value, '新的内容', -1)
+        dataModel.addItem(currentTab.value, '新的内容', -1)
+        dataModel.addItem(currentTab.value, '新的内容', -1)
+        load = false
+    }, 100)
+}
+
+
 </script>
 
 <template>
@@ -147,11 +171,11 @@ watch(currentTab, (newValue, oldValue) => {
         :style="{ left: `${menuStatus.x}px`, top: `${menuStatus.y}px` }">
     </contextMenu>
     <Transition :name="moveDirection">
-        <TransitionGroup tag="ul" name="drag" class="content" id="content" :key="currentTab">
+        <TransitionGroup tag="ul" name="drag" class="content" id="content" :key="currentTab" @scroll="handleScroll">
             <li class="contentItem" v-for="(item, itemIndex) in dataModel.getTag(currentTab)?.items" :key="item.id"
                 tabindex="0" draggable="true" @dragenter.self.prevent="dragEnter" @dragleave.self="dragLeave"
                 @dragover.prevent @dragstart="dragStart($event, itemIndex)" @drop.prevent="dragDrop($event, itemIndex)"
-                @keydown="handleKeyBoard" @contextmenu.prevent="handleMenuClick($event, itemIndex)">
+                @keydown="handleKeyDown($event, itemIndex)" @contextmenu.prevent="handleMenuClick($event, itemIndex)">
                 <span class="text">{{ item.text }}</span>
             </li>
         </TransitionGroup>
@@ -217,8 +241,19 @@ ul.content::-webkit-scrollbar-thumb {
     border-radius: 10px;
 }
 
-.drag-move {
+.drag-move,
+.drag-enter-active,
+.drag-leave-active {
     transition: all 0.5s ease;
+}
+
+.drag-leave-active {
+    position: absolute;
+}
+
+.drag-enter-from,
+.drag-leave-to {
+    opacity: 0;
 }
 
 .topMenu {

@@ -8,7 +8,7 @@ const props = defineProps({
     },
     size: {
         type: Number,
-        default: 30
+        default: 16
     },
     round: {
         type: Number,
@@ -31,7 +31,7 @@ function handleClick(e: MouseEvent) {
 
 <template>
     <button :class="['click-button', buttonStyle]" @click="handleClick"
-        :style="{ height: `${props.size}px`, padding: `0 ${props.size * 0.3}px`, fontSize: `${props.size * 0.45}px`, borderRadius: `${props.round}px` }">
+        :style="{ fontSize: `${props.size}px`, borderRadius: `${props.round}px` }">
         <span>
             <slot></slot>
         </span>
@@ -40,11 +40,18 @@ function handleClick(e: MouseEvent) {
 
 <style lang="scss" scoped>
 .click-button {
+    width: fit-content;
+    height: fit-content;
+    padding: 0.3em 0.5em;
     box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+
+    span {
+        text-wrap: nowrap;
+    }
 }
 
 .plain {

@@ -64,12 +64,15 @@ function handleMouseEnter(e: MouseEvent, item: MenuItem) {
             <li :class="['menuItem', { 'disabled': item.menu.value.disabled }]" v-for="item in block"
                 @click="handleClick($event, item.menu.value)" @mouseenter="handleMouseEnter($event, item.menu.value)"
                 @mouseleave="subMenuStatus.active = false">
-                <component :is="item.menu.value.leftIcon" class="leftIcon" :size="15" />
-                <span class="text">{{ item.menu.value.name }}</span>
-                <component :is="item.menu.value.rightIcon" class="rightIcon" :size="15" v-show="item.menu.value.beSelected || item.menu.value.isSubMenu" />
+                <div class="label">
+                    <component :is="item.menu.value.leftIcon" class="leftIcon" :size="15" />
+                    <span class="text">{{ item.menu.value.name }}</span>
+                </div>
+                <component :is="item.menu.value.rightIcon" class="rightIcon" :size="15"
+                    v-show="item.menu.value.beSelected || item.menu.value.isSubMenu" />
                 <Transition name="menu-animation">
-                    <context-menu class="subMenu" v-show="subMenuStatus.active && item.menu.value.isSubMenu" :data="item.subMenu"
-                        :itemIndex="props.itemIndex" v-model:topActive="topActive"
+                    <context-menu class="subMenu" v-show="subMenuStatus.active && item.menu.value.isSubMenu"
+                        :data="item.subMenu" :itemIndex="props.itemIndex" v-model:topActive="topActive"
                         :style="{ top: `${subMenuStatus.y}px`, left: `${subMenuStatus.x}px` }">
                     </context-menu>
                 </Transition>
@@ -113,14 +116,19 @@ ul.menu {
             flex-direction: row;
             column-gap: 10px;
             align-items: center;
-            justify-content: flex-start;
+            justify-content: space-between;
             padding: 0 15px;
             cursor: pointer;
             font-size: var(--ContentItemFontSize);
             color: var(--ContentItemFontColor);
 
+            .label {
+                display: flex;
+                flex-direction: row;
+                column-gap: 10px;
+            }
+
             span.text {
-                width: 80%;
                 text-overflow: ellipsis;
                 overflow: hidden;
                 text-wrap: nowrap;

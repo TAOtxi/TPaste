@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { ref, provide, computed, onMounted } from 'vue'
-import { getDataModelInstance } from '@/model/data'
 import homePage from '@/pages/home/page.vue'
 import settingPage from '@/pages/settings/page.vue'
-import { test, useTest } from '@/utils/test'
+import { getDataModelInstance } from '@/model/data'
+import { getConfigModelInstance } from '@/model/config'
 import { getStyleModelInstance } from './model/style'
 import '@icon-park/vue-next/styles/index.css';
 
 const dataModel = getDataModelInstance()
 const styleModel = getStyleModelInstance()
+const configModel = getConfigModelInstance()
 
 const currentTab = ref(0)
 provide('currentTab', computed({
@@ -33,36 +34,23 @@ function changeHeight(e: WheelEvent) {
     }
     oldHeight.value = `${newValue}px`
 }
-onMounted(async () => {
-    await test()
-})
 
-import inputNumber from '@/components/inputNumber.vue'
+onMounted(() => {
+    document.documentElement.className = configModel.getConfig('theme').value
+})
 </script>
 
 <template>
-    <div class="test-container">
-        <inputNumber :size="100" :min="0" :max="100" :step="10" />
-    </div>
     <div id="window" class="center window" @contextmenu.prevent>
         <header>
             <span @wheel="changeHeight" @click="() => {if (currentTab === -1) {currentTab = 0} else {currentTab = -1}}">𝑻-𝑷𝒂𝒔𝒕𝒆</span>
         </header>
         <homePage v-show="currentTab >= 0" />
-        <settingPage v-show="currentTab === -1" />
+        <settingPage v-if="currentTab === -1" />
     </div>
 </template>
 
 <style lang="scss" scoped>
-.test-container {
-    position: absolute;
-    width: 300px;
-    height: 600px;
-    padding: 20px;
-    top: 50px;
-    left: 50px;
-    outline: 1px dashed black;
-}
 
 .window {
     padding: 10px 0;
@@ -72,7 +60,7 @@ import inputNumber from '@/components/inputNumber.vue'
     background-color: var(--AppBackgroundColor);
     box-shadow: 0 0 7px rgba(0, 0, 0, 0.5);
     color: var(--FontColor);
-    transition: width 0.3s, height 0.3s;
+    transition: width 0.3s, height 0.3s, background-color 0.3s;
 }
 
 header {

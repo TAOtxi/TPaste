@@ -1,6 +1,6 @@
 // import { v4 as uuidv4 } from 'uuid';
-import { reactive, ref } from 'vue'
-import type { Reactive, Ref } from 'vue'
+import { reactive } from 'vue'
+import type { Reactive } from 'vue'
 
 const MAX_LEN: number = 500
 
@@ -19,37 +19,6 @@ const data: DataInterface[] = [
         tagId: '0',
         tag: '最近',
         items: [
-            { id: "100", text: "生命和死亡都是可以搬运的。", timestamp: 1734238451.5267167 },
-            { id: "99", text: "能保护好大哥，我已经很满足了。", timestamp: 1734238450.7418528 },
-            { id: "98", text: "在这个世界上，失恋了就失恋了。反正没有比我更爱你的人。以前是，现在是，将来不是了。", timestamp: 1734238449.963083 },
-            { id: "97", text: "有时写信才能表达，平时难以说出口的心声。", timestamp: 1734238449.2042766 },
-            { id: "96", text: "Everything ends. But everything begins again too.", timestamp: 1734238448.4738243 },
-            { id: "95", text: "红颜未老恩先断，斜倚薰笼坐到明。", timestamp: 1734238447.6214502 },
-            { id: "94", text: "在隆冬，我终于知道，我身上有一个不可战胜的夏天。", timestamp: 1734238446.846122 },
-            { id: "93", text: "别人说的记在脑袋里，而自己的，则放在心里。", timestamp: 1734238446.0546496 },
-            { id: "92", text: "即使天还没有亮，固执做梦的人，身前会有光。", timestamp: 1734238445.2277231 },
-            { id: "91", text: "我没有梦想，但是我能保护！", timestamp: 1734238444.5208495 },
-            { id: "90", text: "希望只在一瞬之间，而黑暗，永恒。", timestamp: 1734238443.684149 },
-            { id: "89", text: "你，对，你，就是你，你是你。", timestamp: 1734238442.8540657 },
-            { id: "88", text: "世界原本就不是属于你，因此你用不着抛弃，要抛弃的是一切的执著。万物皆为我所用，但非我所属。", timestamp: 1734238442.0524454 },
-            { id: "87", text: "臣鞠躬尽瘁，死而后已。", timestamp: 1734238441.202053 },
-            { id: "86", text: "不从善恶意，只遵本心行。", timestamp: 1734238440.1948686 },
-            {
-                id: "85", text: "He sa idx one day you'll leave this world behind , So live a life you will remember.", timestamp:
-                    1734238435.094653
-            },
-            { id: "84", text: "没有BUG的代码是不完美的！", timestamp: 1734238434.4556806 },
-            { id: "83", text: "只有不怕死的人才配活着。", timestamp: 1734238433.635331 },
-            { id: "82", text: "青春把记忆印成彩色的相片，镶嵌在少女如云柔软的裙摆里！", timestamp: 1734238432.8534546 },
-            { id: "81", text: "一棵树对人来说，只有削去了枝叶，成为了一颗原木，才是有用的，人成长的过程便是长出枝叶然后被削去的过程。", timestamp: 1734238432.059734 },
-            { id: "80", text: "有些路很远，走下去会很累。可是，不走，会后悔。", timestamp: 1734238431.372692 },
-            { id: "79", text: "我们等待着戈多，在等待的过程中发现戈多就是等待本身。", timestamp: 1734238430.5323822 },
-            { id: "78", text: "别人看见的只有你的光鲜亮丽，他们永远不知道你失去了什么。", timestamp: 1734238429.0397024 },
-            { id: "77", text: "旅行唯有出发前最愉快，狗儿唯有叫声最吓人，女人唯有背影最美丽。", timestamp: 1734238424.2304478 },
-            { id: "76", text: "只有破碎的心才有伤人的棱角。", timestamp: 1734238423.1044958 },
-            { id: "75", text: "无边的海洋里漂流的小船，不知何时就会被狂风所倾覆；而小船上平凡的我们，也只能怀着渺茫的希望，跟随着舵手指引的航向前行吧。", timestamp: 1734238422.4741535 },
-            { id: "74", text: "一个人在沙漠的机场，等一艘开往亚特兰蒂斯的船。", timestamp: 1734238421.6954815 },
-            { id: "73", text: "邂逅本身，就是一种奇迹啊。", timestamp: 1734238420.8397565 },
             { id: "72", text: "记不分明疑是梦，梦来还隔一重帘。", timestamp: 1734238419.5357656 },
             { id: "71", text: "不是每一个人都能成为伟大的艺术家，但是伟大的艺术家可以来自任何一个地方。", timestamp: 1734238413.823001 },
             { id: "70", text: "她去世时，自己并没有想象中那么悲伤，只是感到很失落。现在才知道，原来是那份悲伤被分散到我的整个余生了。", timestamp: 1734238412.4258242 },
@@ -132,7 +101,38 @@ const data: DataInterface[] = [
         tagId: '1',
         tag: '常用',
         items: [
-            { id: "1001", text: "有情人终成眷属，没钱人亲眼目睹。", timestamp: 1734238297.465009 },
+            { id: "1001", text: "有情人终成眷属，没钱人亲眼目睹。", timestamp: 1734238297.465009 }, 
+            { id: "100", text: "生命和死亡都是可以搬运的。", timestamp: 1734238451.5267167 },
+            { id: "99", text: "能保护好大哥，我已经很满足了。", timestamp: 1734238450.7418528 },
+            { id: "98", text: "在这个世界上，失恋了就失恋了。反正没有比我更爱你的人。以前是，现在是，将来不是了。", timestamp: 1734238449.963083 },
+            { id: "97", text: "有时写信才能表达，平时难以说出口的心声。", timestamp: 1734238449.2042766 },
+            { id: "96", text: "Everything ends. But everything begins again too.", timestamp: 1734238448.4738243 },
+            { id: "95", text: "红颜未老恩先断，斜倚薰笼坐到明。", timestamp: 1734238447.6214502 },
+            { id: "94", text: "在隆冬，我终于知道，我身上有一个不可战胜的夏天。", timestamp: 1734238446.846122 },
+            { id: "93", text: "别人说的记在脑袋里，而自己的，则放在心里。", timestamp: 1734238446.0546496 },
+            { id: "92", text: "即使天还没有亮，固执做梦的人，身前会有光。", timestamp: 1734238445.2277231 },
+            { id: "91", text: "我没有梦想，但是我能保护！", timestamp: 1734238444.5208495 },
+            { id: "90", text: "希望只在一瞬之间，而黑暗，永恒。", timestamp: 1734238443.684149 },
+            { id: "89", text: "你，对，你，就是你，你是你。", timestamp: 1734238442.8540657 },
+            { id: "88", text: "世界原本就不是属于你，因此你用不着抛弃，要抛弃的是一切的执著。万物皆为我所用，但非我所属。", timestamp: 1734238442.0524454 },
+            { id: "87", text: "臣鞠躬尽瘁，死而后已。", timestamp: 1734238441.202053 },
+            { id: "86", text: "不从善恶意，只遵本心行。", timestamp: 1734238440.1948686 },
+            {
+                id: "85", text: "He sa idx one day you'll leave this world behind , So live a life you will remember.", timestamp:
+                    1734238435.094653
+            },
+            { id: "84", text: "没有BUG的代码是不完美的！", timestamp: 1734238434.4556806 },
+            { id: "83", text: "只有不怕死的人才配活着。", timestamp: 1734238433.635331 },
+            { id: "82", text: "青春把记忆印成彩色的相片，镶嵌在少女如云柔软的裙摆里！", timestamp: 1734238432.8534546 },
+            { id: "81", text: "一棵树对人来说，只有削去了枝叶，成为了一颗原木，才是有用的，人成长的过程便是长出枝叶然后被削去的过程。", timestamp: 1734238432.059734 },
+            { id: "80", text: "有些路很远，走下去会很累。可是，不走，会后悔。", timestamp: 1734238431.372692 },
+            { id: "79", text: "我们等待着戈多，在等待的过程中发现戈多就是等待本身。", timestamp: 1734238430.5323822 },
+            { id: "78", text: "别人看见的只有你的光鲜亮丽，他们永远不知道你失去了什么。", timestamp: 1734238429.0397024 },
+            { id: "77", text: "旅行唯有出发前最愉快，狗儿唯有叫声最吓人，女人唯有背影最美丽。", timestamp: 1734238424.2304478 },
+            { id: "76", text: "只有破碎的心才有伤人的棱角。", timestamp: 1734238423.1044958 },
+            { id: "75", text: "无边的海洋里漂流的小船，不知何时就会被狂风所倾覆；而小船上平凡的我们，也只能怀着渺茫的希望，跟随着舵手指引的航向前行吧。", timestamp: 1734238422.4741535 },
+            { id: "74", text: "一个人在沙漠的机场，等一艘开往亚特兰蒂斯的船。", timestamp: 1734238421.6954815 },
+            { id: "73", text: "邂逅本身，就是一种奇迹啊。", timestamp: 1734238420.8397565 },
         ]
     },
     {
@@ -235,17 +235,26 @@ class DataModel {
         return itemList[itemIdx]
     }
 
-    addItem(tagIdx: number, text: string) {
+    addItem(tagIdx: number, text: string, toIdx: number = 0) {
         const itemList = this.getTag(tagIdx)?.items
         if (!itemList) {
             return false;
         }
 
-        itemList.unshift({
-            id: crypto.randomUUID(),
-            text: text,
-            timestamp: Date.now(),
-        })
+        if (toIdx < 0) {
+            itemList.push({
+                id: crypto.randomUUID(),
+                text: text,
+                timestamp: Date.now(),
+            })
+        }
+        else {
+            itemList.splice(toIdx, 0, {
+                id: crypto.randomUUID(),
+                text: text,
+                timestamp: Date.now(),
+            })
+        }
 
         if (itemList.length > MAX_LEN) {
             itemList.pop()
@@ -279,18 +288,18 @@ class DataModel {
         return itemList.splice(itemIdx, 1)[0]
     }
 
-    addTag(tag: string, afterTagIdx: number = -1) {
+    addTag(tag: string, toIdx: number = -1) {
         if (tag.trim() === '') {
             return false;
         }
-        if (afterTagIdx < 0) {
+        if (toIdx < 0) {
             this.data.push({
                 tagId: crypto.randomUUID(),
                 tag: tag.trim(),
                 items: [],
             })
         } else {
-            this.data.splice(afterTagIdx + 1, 0, {
+            this.data.splice(toIdx, 0, {
                 tagId: crypto.randomUUID(),
                 tag: tag.trim(),
                 items: [],
@@ -388,7 +397,7 @@ class DataModel {
 
 }
 
-const dataModel = reactive(new DataModel(data))
+const dataModel = new DataModel(data)
 export function getDataModelInstance() {
     return dataModel
 }

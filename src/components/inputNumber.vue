@@ -6,7 +6,7 @@ import { Minus, Plus } from '@icon-park/vue-next';
 const props = defineProps({
     size: {
         type: Number,
-        default: 30
+        default: 16
     },
     min: {
         type: Number,
@@ -48,11 +48,19 @@ function handleClick(step: number) {
     value.value = parseInt(inputRef.value.value)
 }
 
+function handleWheel(e: WheelEvent) {
+    if (e.deltaY > 0) {
+        handleClick(-props.step)
+    } else {
+        handleClick(props.step)
+    }
+}
+
 </script>
 
 <template>
-    <div class="input-container"
-        :style="{ width: `${props.size}px`, height: `${props.size * 0.27}px`, fontSize: `${props.size * 0.17}px` }">
+    <div class="input-container" @wheel.prevent="handleWheel"
+        :style="{ fontSize: `${props.size}px` }">
         <div class="icon" @click="handleClick(-props.step)">
             <Minus />
         </div>
@@ -67,7 +75,8 @@ function handleClick(step: number) {
 
 <style lang="scss" scoped>
 .input-container {
-    width: auto;
+    width: 5.3em;
+    height: 1.6em;
     display: flex;
     flex-direction: row;
     align-items: center;
