@@ -10,7 +10,7 @@ onMounted(() => {
 
 
 <template>
-    <div class="page">
+    <div class="page" id="homePage">
         <tabbar />
         <content />
     </div>
@@ -18,7 +18,6 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 div.page {
-    position: relative;
     height: calc(100% - 40px);
     overflow: hidden;
 }

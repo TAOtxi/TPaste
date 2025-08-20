@@ -2,6 +2,7 @@
 import contextMenu from '@/components/contextMenu.vue'
 import { useEventListener } from '@/utils/function'
 import { getDataModelInstance } from '@/model/data';
+import storeModel from '@/model/store';
 import { inject, onMounted, nextTick, computed } from 'vue'
 import type { WritableComputedRef } from 'vue'
 import { useMenu, type MenuItemInterface } from '@/model/menu'
@@ -84,6 +85,9 @@ async function dragDrop(e: DragEvent, targetTag: number) {
         if (currentTab.value === targetTag) {
             return
         }
+        const content = document.getElementById('content') as HTMLElement
+        const item = content.querySelector(`#content > li:nth-child(${itemIndex + 1})`) as HTMLElement
+        item.style.width = content.clientWidth - 30 + 'px'
         dataModel.moveItemToOtherTag(currentTab.value, targetTag, itemIndex)
         // scrollToTab(0, headIndex)
     }
@@ -101,7 +105,7 @@ async function dragDrop(e: DragEvent, targetTag: number) {
 }
 
 import { Add, RunLeft, Edit, Delete } from '@icon-park/vue-next'
-const { menuStatus, handleMenuClick } = useMenu()
+const { menuStatus, menuPos, handleMenuClick } = useMenu('#window', '#window')
 const menuData: MenuItemInterface[] = [
     { name: computed(() => t('tab.menu.addTag')), leftIcon: Add, handler: addTag, },
     {
@@ -139,7 +143,6 @@ async function addTag(headIndex: number) {
 
 function setEditable(headIndex: number, editable: boolean) {
     const tab = document.querySelector(`#tabbar > li:nth-child(${headIndex + 1})`) as HTMLElement
-
     if (editable) {
         tab.setAttribute('contenteditable', 'true')
         tab.scrollIntoView({
@@ -186,10 +189,11 @@ const tagList = computed(() => dataModel.getData().map(item => ({
 </script>
 
 <template>
-    <contextMenu :class="['topMenu', { 'active': menuStatus.active }]" :itemIndex="menuStatus.itemIndex"
-        :data="menuData" v-model:topActive="menuStatus.active"
-        :style="{ left: `${menuStatus.x}px`, top: `${menuStatus.y}px` }">
-    </contextMenu>
+    <Transition name="menu-animation">
+        <contextMenu v-if="menuStatus.active" class="topMenu" :itemIndex="menuStatus.itemIndex" :data="menuData"
+            v-model:topActive="menuStatus.active" :pos="menuPos">
+        </contextMenu>
+    </Transition>
     <TransitionGroup tag="ul" name="drag" id="tabbar" class="tabbar" @wheel="scrollToTab($event.deltaY)" tabindex="-1">
         <li class="tabItem" v-for="(item, headIndex) in tagList" :key="item.tagId" draggable="true"
             @transitionend="handleTransitionEnd($event, headIndex)" @click="scrollToTab(0, headIndex)"
@@ -232,21 +236,6 @@ const tagList = computed(() => dataModel.getData().map(item => ({
         span:hover {
             cursor: pointer;
         }
-    }
-}
-
-.topMenu {
-    transition: transform 0.12s ease, opacity 0.12s ease, visibility 0.12s ease;
-    transform-origin: top left;
-    transform: scale(0.9);
-    visibility: hidden;
-    opacity: 0;
-
-    &.active {
-        visibility: visible;
-        opacity: 1;
-        transform: scale(1);
-        pointer-events: auto;
     }
 }
 

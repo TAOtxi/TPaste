@@ -1,4 +1,5 @@
 import { computed, ref, type Ref } from "vue"
+import { exists, BaseDirectory, writeTextFile, readTextFile, watch, type WatchEvent } from '@tauri-apps/plugin-fs';
 
 interface StyleConfig {
     BorderRadius: string
@@ -6,8 +7,6 @@ interface StyleConfig {
     FoucsColor: string
     BackgroundColor: string
     BorderColor: string
-    AppWidth: string
-    AppHeight: string
     AppBackgroundColor: string
     TitleHeight: string
     TitleFontSize: string
@@ -42,8 +41,6 @@ const defaultStyle: StyleConfig = {
     BackgroundColor: 'white',
     BorderColor: 'rgb(220, 223, 230)',
     AppBackgroundColor: '#f1f1f1',
-    AppWidth: '357px',
-    AppHeight: '500px',
     TitleHeight: '40px',
     TitleFontSize: '25px',
     TabFontSize: '15px',
@@ -95,8 +92,23 @@ const defaultStyle: StyleConfig = {
 
 class StyleModel {
     private styleConfig: Ref<StyleConfig> = ref({ ...defaultStyle })
+    private styleFileName = 'style.json'
     private timer: number | null = null
-    styleToCss(saveToFile: boolean = false) {
+
+    async init() {
+        this.styleConfig.value = await this.loadFromFile()
+        this.styleToCss()
+
+        const unwatch = await watch(this.styleFileName, async (e: WatchEvent) => {
+            if (e.type === 'any' || e.type === 'other' || !('modify' in e.type))
+                return
+
+            this.styleConfig.value = await this.loadFromFile()
+            this.styleToCss()
+        }, { baseDir: BaseDirectory.AppConfig })
+    }
+
+    styleToCss() {
         let css: string = 'html {\n'
         for (let key in this.styleConfig.value) {
             let value = this.styleConfig.value[key as keyof StyleConfig];
@@ -128,19 +140,29 @@ class StyleModel {
         document.head.appendChild(style)
     }
 
-    delayChange(dalayTime: number = 2000) {
+    delayChange(delayTime: number = 5000) {
         if (this.timer) {
             clearTimeout(this.timer)
         }
         this.timer = setTimeout(() => {
             this.timer = null
             this.styleToCss()
-        }, dalayTime)
+            this.saveToFile(this.styleConfig.value)
+        }, delayTime)
     }
 
-    constructor() {
-        this.loadStyle()
-        this.styleToCss()
+    async saveToFile(styleData: StyleConfig) {
+        await writeTextFile(this.styleFileName, JSON.stringify(styleData, null, 4), { baseDir: BaseDirectory.AppConfig })
+    }
+
+    async loadFromFile() {
+        const result = await exists(this.styleFileName, { baseDir: BaseDirectory.AppConfig })
+        if (!result) {
+            this.saveToFile(defaultStyle)
+            return defaultStyle
+        }
+        let style = await readTextFile(this.styleFileName, { baseDir: BaseDirectory.AppConfig })
+        return { ...defaultStyle, ...JSON.parse(style) } as StyleConfig
     }
 
     setStyle<K extends Exclude<keyof StyleConfig, "Themes">>(name: K, value: StyleConfig[K], delayTime: number = 2000) {
@@ -176,13 +198,13 @@ class StyleModel {
 
 
 
-    loadStyle() {
+    async loadStyle() {
         // TODO
         // 从文件读取样式配置
-        this.styleConfig.value = { ...defaultStyle }
+        let style = await this.loadFromFile()
         this.styleConfig.value = {
             ...defaultStyle,
-            ...this.styleConfig.value
+            ...style
         }
     }
 }

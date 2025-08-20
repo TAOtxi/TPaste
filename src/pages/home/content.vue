@@ -1,17 +1,18 @@
 <script setup lang="ts">
+import { getCurrentWindow } from '@tauri-apps/api/window';
+import { Menu } from '@tauri-apps/api/menu';
 import { getDataModelInstance } from '@/model/data';
+import storeModel from '@/model/store'
 import { ref, onMounted, computed, inject, nextTick, watch } from 'vue'
 import contextMenu from '@/components/contextMenu.vue'
 import type { WritableComputedRef } from 'vue'
 import { useMenu, type MenuItemInterface } from '@/model/menu'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
-import { BringForward, Delete, PreviewOpen, TagOne } from '@icon-park/vue-next'
 
 
 const dataModel = getDataModelInstance()
 const currentTab = inject('currentTab') as WritableComputedRef<number, number>
-
 
 function dragStart(e: DragEvent, fromIndex: number) {
     if (e.dataTransfer) {
@@ -92,55 +93,88 @@ function deleteItem(itemIndex: number) {
     dataModel.deleteItem(currentTab.value, itemIndex)
 }
 
+// let menu: Menu;
+// onMounted(async () => {
+//     menu = await Menu.new({
+//         items: [
+//             {
+//                 id: 'content.menu.adaptContent',
+//                 text: t('content.menu.adaptContent'),
+//                 icon: '../src/assets/images/logo.png',
+//                 action: () => {
+//                     console.log('adaptContent');
+//                 },
+//             },
+//             {
+//                 id: 'content.menu.tag',
+//                 text: t('content.menu.tag'),
+//                 icon: '../src/assets/images/logo.png',
+//                 action: () => {
+//                     console.log('tag');
+//                 },
+//             },
+//             {
+//                 id: 'content.menu.moveToTop',
+//                 text: t('content.menu.moveToTop'),
+//                 icon: '../src/assets/images/logo.png',
+//                 action: () => {
+//                     console.log('moveToTop');
+//                 },
+//             },
+//             {
+//                 id: 'content.menu.delete',
+//                 text: t('content.menu.delete'),
+//                 icon: '../src/assets/images/logo.png',
+//                 action: () => {
+//                     console.log('delete');
+//                 },
+//             },
+//         ],
+//     });
+// })
 
-onMounted(() => {
-    const content = document.getElementById('content')
-    const firstChild = content?.firstElementChild as HTMLElement
-    firstChild?.focus()
-})
+// async function handleMenuClick(e: MouseEvent, itemIndex: number) {
+//     e.preventDefault()
+//     await menu.popup()
+// }
 
-const { menuStatus, handleMenuClick } = useMenu()
+
+import { BringForward, Delete, PreviewOpen, TagOne } from '@icon-park/vue-next'
+const { menuStatus, menuPos, handleMenuClick } = useMenu('#window', '#window')
 const menuData: MenuItemInterface[][] = [
-    [
-        {
-            name: computed(() => t('content.menu.adaptContent')), leftIcon: PreviewOpen, handler: (itemIndex: number) => {
+    [{
+        name: computed(() => t('content.menu.adaptContent')), leftIcon: PreviewOpen,
+        handler: (itemIndex: number) => {
+            const content = document.getElementById('content') as HTMLElement
+            const item = content.children[itemIndex] as HTMLElement
+            item.classList.toggle('expand')
+        },
+    },
+    {
+        name: computed(() => t('content.menu.tag')), leftIcon: TagOne,
+        subMenu: [dataModel.getData().map((item, headIndex) => computed(() => ({
+            name: item.tag, beSelected: headIndex === currentTab.value,
+            disabled: headIndex === currentTab.value,
+            handler: (itemIndex: number) => {
                 const content = document.getElementById('content') as HTMLElement
-                const item = content.children[itemIndex] as HTMLElement
-                item.classList.toggle('expand')
-            },
-        },
-        {
-            name: computed(() => t('content.menu.tag')), leftIcon: TagOne,
-            subMenu: [dataModel.getData().map((item, headIndex) => computed(() => ({
-                name: item.tag, beSelected: headIndex === currentTab.value, disabled: headIndex === currentTab.value, handler: (itemIndex: number) => {
-                    dataModel.moveItemToOtherTag(currentTab.value, headIndex, itemIndex)
-                }
-            })))]
-        },
+                const item = content.querySelector(`#content > li:nth-child(${itemIndex + 1})`) as HTMLElement
+                item.style.width = content.clientWidth - 30 + 'px'
+                dataModel.moveItemToOtherTag(currentTab.value, headIndex, itemIndex)
+            }
+        })))]
+    },
     ], [
         {
-            name: computed(() => t('content.menu.moveToTop')), leftIcon: BringForward, handler: (itemIndex: number) => {
+            name: computed(() => t('content.menu.moveToTop')), leftIcon: BringForward,
+            handler: (itemIndex: number) => {
                 dataModel.moveItem(currentTab.value, itemIndex, 0)
             }
         },
     ],
     [
-        {
-            name: computed(() => t('content.menu.delete')), leftIcon: Delete, handler: deleteItem
-        }
+        { name: computed(() => t('content.menu.delete')), leftIcon: Delete, handler: deleteItem }
     ]
 ]
-
-
-const moveDirection = ref('contentToLeft')
-watch(currentTab, (newValue, oldValue) => {
-    if (oldValue > newValue) {
-        moveDirection.value = 'contentToRight'
-    }
-    else if (oldValue < newValue) {
-        moveDirection.value = 'contentToLeft'
-    }
-})
 
 let load = false
 function handleScroll(e: Event) {
@@ -149,7 +183,6 @@ function handleScroll(e: Event) {
         loadMore()
     }
 }
-
 
 function loadMore() {
     load = true
@@ -162,20 +195,45 @@ function loadMore() {
     }, 100)
 }
 
+function handleClick(itemIndex: number) {
+    const item = dataModel.getItem(currentTab.value, itemIndex)
+    if (item) {
+        navigator.clipboard.writeText(item.text)
+        getCurrentWindow().hide()
+    }
+}
+
+const moveDirection = ref('contentToLeft')
+watch(currentTab, (newValue, oldValue) => {
+    if (oldValue > newValue) {
+        moveDirection.value = 'contentToRight'
+    }
+    else if (oldValue < newValue) {
+        moveDirection.value = 'contentToLeft'
+    }
+})
+
+onMounted(() => {
+    const content = document.getElementById('content')
+    const firstChild = content?.firstElementChild as HTMLElement
+    firstChild?.focus()
+})
 
 </script>
 
 <template>
-    <contextMenu :class="['topMenu', { 'active': menuStatus.active }]" :itemIndex="menuStatus.itemIndex"
-        :data="menuData" v-model:topActive="menuStatus.active"
-        :style="{ left: `${menuStatus.x}px`, top: `${menuStatus.y}px` }">
-    </contextMenu>
+    <Transition name="menu-animation">
+        <contextMenu v-if="menuStatus.active" class="topMenu"
+            :itemIndex="menuStatus.itemIndex" :data="menuData" v-model:topActive="menuStatus.active" :pos="menuPos">
+        </contextMenu>
+    </Transition>
     <Transition :name="moveDirection">
         <TransitionGroup tag="ul" name="drag" class="content" id="content" :key="currentTab" @scroll="handleScroll">
             <li class="contentItem" v-for="(item, itemIndex) in dataModel.getTag(currentTab)?.items" :key="item.id"
                 tabindex="0" draggable="true" @dragenter.self.prevent="dragEnter" @dragleave.self="dragLeave"
                 @dragover.prevent @dragstart="dragStart($event, itemIndex)" @drop.prevent="dragDrop($event, itemIndex)"
-                @keydown="handleKeyDown($event, itemIndex)" @contextmenu.prevent="handleMenuClick($event, itemIndex)">
+                @keydown="handleKeyDown($event, itemIndex)" @click="handleClick(itemIndex)"
+                @contextmenu.prevent="handleMenuClick($event, itemIndex)">
                 <span class="text">{{ item.text }}</span>
             </li>
         </TransitionGroup>
@@ -256,20 +314,6 @@ ul.content::-webkit-scrollbar-thumb {
     opacity: 0;
 }
 
-.topMenu {
-    transition: transform 0.12s ease, opacity 0.12s ease, visibility 0.12s ease;
-    transform-origin: top left;
-    transform: scale(0.9);
-    visibility: hidden;
-    opacity: 0;
-
-    &.active {
-        visibility: visible;
-        opacity: 1;
-        transform: scale(1);
-        pointer-events: auto;
-    }
-}
 
 .contentToRight-enter-from,
 .contentToLeft-leave-to {

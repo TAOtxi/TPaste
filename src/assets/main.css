@@ -10,12 +10,16 @@ html, body, div, span, h1, h2, h3, p, a, img, ul, li {
     padding: 0;
 }
 
+html {
+    overflow: hidden;
+}
+
 button, input, optgroup, select, textarea {
     all: unset;
 }
 
 body {
-    background-color: var(--BackgroundColor);
+    background-color: var(--AppBackgroundColor);
     color: var(--FontColor);
     transition: background-color 0.3s ease-in-out;
 }

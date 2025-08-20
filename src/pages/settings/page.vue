@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import selectButton from '@/components/selectButton.vue';
 import clickButton from '@/components/clickButton.vue';
 import inputNumber from '@/components/inputNumber.vue'
@@ -11,22 +11,24 @@ const { t, locale } = useI18n()
 const styleModel = getStyleModelInstance()
 const configModel = getConfigModelInstance()
 
+const config = {
+    theme: configModel.getConfig('theme'),
+    language: configModel.getConfig('language'),
+    historyMaxCount: configModel.getConfig('historyMaxCount'),
+    expireDay: configModel.getConfig('expireDay')
 
-const theme = configModel.getConfig('theme')
+}
 const themeList = computed(() => {
     return styleModel.getThemeList()
 })
 const themeOptions = ref([
-    { text: 'default', handle: () => { document.documentElement.className = 'default'; theme.value = 'default' } },
-    ...themeList.value.map(item => ({ text: item, handle: () => { document.documentElement.className = item; theme.value = item } }))
+    { text: 'default', handle: () => { document.documentElement.className = 'default'; config.theme.value = 'default' } },
+    ...themeList.value.map(item => ({ text: item, handle: () => { document.documentElement.className = item; config.theme.value = item } }))
 ])
-
-const language = configModel.getConfig('language')
-
 
 const { availableLocales } = useI18n()
 const languageOptions = computed(() => {
-    return availableLocales.map(item => ({ text: item, handle: () => { language.value = item, locale.value = item } }))
+    return availableLocales.map(item => ({ text: item, handle: () => { config.language.value = item, locale.value = item } }))
 })
 
 </script>
@@ -36,7 +38,7 @@ const languageOptions = computed(() => {
         <div class="block">
             <div class="item">
                 <span>{{ t('setting.appTheme') }}</span>
-                <selectButton :options="themeOptions" :value="theme"></selectButton>
+                <selectButton :options="themeOptions" :value="config.theme.value"></selectButton>
             </div>
         </div>
         <div class="block">
@@ -44,7 +46,7 @@ const languageOptions = computed(() => {
                 <span>{{ t('setting.historyMaxCount') }}</span>
                 <div class="flex-row">
                     <inputNumber :min="10" :max="2000" :step="100"
-                        v-model="configModel.getConfig('historyMaxCount').value" />
+                        v-model="config.historyMaxCount.value" />
                     <span>{{ t('setting.items') }}</span>
                 </div>
             </div>
@@ -53,34 +55,14 @@ const languageOptions = computed(() => {
                 <span>{{ t('setting.expireTime') }}</span>
                 <div class="flex-row">
                     <inputNumber :min="1" :max="365" :step="7"
-                        v-model="configModel.getConfig('expireDay').value" /><span>{{ t('setting.day') }}</span>
-
-                </div>
-            </div>
-        </div>
-        <div class="block">
-            <div class="item">
-                <span>{{ t('setting.appWidth') }}</span>
-                <div class="flex-row">
-                    <inputNumber :min="250" :max="1920" :step="10"
-                        v-model="styleModel.getStyleWithoutUnit('AppWidth').value" /><span>px</span>
-
-                </div>
-            </div>
-            <div class="divider"></div>
-            <div class="item">
-                <span>{{ t('setting.appHeight') }}</span>
-                <div class="flex-row">
-                    <inputNumber :min="250" :max="1080" :step="10"
-                        v-model="styleModel.getStyleWithoutUnit('AppHeight').value" />
-                    <span>px</span>
+                        v-model="config.expireDay.value" /><span>{{ t('setting.day') }}</span>
                 </div>
             </div>
         </div>
         <div class="block">
             <div class="item">
                 <span>{{ t('setting.languageSetting') }}</span>
-                <selectButton :options="languageOptions" :value="language"></selectButton>
+                <selectButton :options="languageOptions" :value="config.language.value"></selectButton>
             </div>
         </div>
         <div class="block">
