@@ -82,6 +82,7 @@ onMounted(() => {
     &.expand .inner {
         visibility: visible;
         opacity: 1;
+        z-index: 5;
         pointer-events: auto;
         transform: translateY(0);
     }

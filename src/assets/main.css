@@ -54,3 +54,8 @@ li {
     transform: translateX(-50%);
 }
 
+.i-icon {
+    display: flex;
+    align-items: center;
+}
+

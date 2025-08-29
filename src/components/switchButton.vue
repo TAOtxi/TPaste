@@ -1,11 +1,10 @@
 <script lang="ts" setup>
-import { ref } from 'vue'
 
 
 const props = defineProps({
     size: {
         type: Number,
-        default: 30
+        default: 16
     },
     disabled: {
         type: Boolean,
@@ -29,8 +28,7 @@ function handleClick() {
 
 <template>
     <button role="switch" :aria-selected="active"
-        :class="['switch-button', { 'active': active, 'disabled': props.disabled }]"
-        :style="{ width: `${props.size}px`, padding: `${props.size * 0.05}px` }" @click="handleClick">
+        :class="['switch-button', { 'active': active, 'disabled': props.disabled }]" @click="handleClick">
         <div class="circle"></div>
     </button>
 </template>
@@ -41,6 +39,8 @@ function handleClick() {
     box-sizing: border-box;
     display: block;
     aspect-ratio: 2 / 1;
+    width: 3em;
+    padding: 0.2em;
     background-color: rgb(201, 205, 212);
     border-radius: 50% / 100%;
     cursor: pointer;

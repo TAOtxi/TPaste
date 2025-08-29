@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { Menu } from '@tauri-apps/api/menu';
 import { getDataModelInstance } from '@/model/data';
 import storeModel from '@/model/store'
-import { ref, onMounted, computed, inject, nextTick, watch } from 'vue'
+import { ref, onMounted, computed, inject, nextTick, watch, markRaw } from 'vue'
 import contextMenu from '@/components/contextMenu.vue'
 import type { WritableComputedRef } from 'vue'
-import { useMenu, type MenuItemInterface } from '@/model/menu'
+import { useMenu, Menu } from '@/model/menu'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
@@ -139,42 +139,58 @@ function deleteItem(itemIndex: number) {
 // }
 
 
-import { BringForward, Delete, PreviewOpen, TagOne } from '@icon-park/vue-next'
-const { menuStatus, menuPos, handleMenuClick } = useMenu('#window', '#window')
-const menuData: MenuItemInterface[][] = [
-    [{
-        name: computed(() => t('content.menu.adaptContent')), leftIcon: PreviewOpen,
-        handler: (itemIndex: number) => {
-            const content = document.getElementById('content') as HTMLElement
-            const item = content.children[itemIndex] as HTMLElement
-            item.classList.toggle('expand')
-        },
-    },
-    {
-        name: computed(() => t('content.menu.tag')), leftIcon: TagOne,
-        subMenu: [dataModel.getData().map((item, headIndex) => computed(() => ({
-            name: item.tag, beSelected: headIndex === currentTab.value,
-            disabled: headIndex === currentTab.value,
-            handler: (itemIndex: number) => {
+const tagList = computed(() => dataModel.getData().map(item => item.tag))
+function updateMenuTagList() {
+    return tagList.value.map(
+        (tag, tabIndex) => ({
+            text: tag, beSelected: tabIndex === currentTab.value,
+            disabled: tabIndex === currentTab.value,
+            action: (itemIndex: number) => {
                 const content = document.getElementById('content') as HTMLElement
                 const item = content.querySelector(`#content > li:nth-child(${itemIndex + 1})`) as HTMLElement
                 item.style.width = content.clientWidth - 30 + 'px'
-                dataModel.moveItemToOtherTag(currentTab.value, headIndex, itemIndex)
+                dataModel.moveItemToOtherTag(currentTab.value, tabIndex, itemIndex)
             }
-        })))]
-    },
+        })
+    )
+}
+
+import { BringForward, Delete, PreviewOpen, TagOne } from '@icon-park/vue-next'
+const { menuStatus, menuPos, handleMenuClick } = useMenu('#window', '#window')
+const menu = new Menu([
+    [
+        {
+            text: computed(() => t('content.menu.adaptContent')), leftIcon: markRaw(PreviewOpen),
+            action: (itemIndex: number) => {
+                const content = document.getElementById('content') as HTMLElement
+                const item = content.children[itemIndex] as HTMLElement
+                item.classList.toggle('expand')
+            },
+        },
+        {
+            id: 'content.menu.tag',
+            text: computed(() => t('content.menu.tag')), leftIcon: markRaw(TagOne),
+            subMenu: updateMenuTagList()
+        },
     ], [
         {
-            name: computed(() => t('content.menu.moveToTop')), leftIcon: BringForward,
-            handler: (itemIndex: number) => {
+            text: computed(() => t('content.menu.moveToTop')), leftIcon: markRaw(BringForward),
+            action: (itemIndex: number) => {
                 dataModel.moveItem(currentTab.value, itemIndex, 0)
             }
         },
     ],
     [
-        { name: computed(() => t('content.menu.delete')), leftIcon: Delete, handler: deleteItem }
+        { text: computed(() => t('content.menu.delete')), leftIcon: markRaw(Delete), action: deleteItem }
     ]
-]
+])
+const menuTag = menu.getMenu('content.menu.tag')
+watch([tagList, currentTab], () => {
+    if (menuTag) {
+        menuTag.subMenu = menu.newMenu(updateMenuTagList())
+    }
+})
+
 
 let load = false
 function handleScroll(e: Event) {
@@ -213,36 +229,45 @@ watch(currentTab, (newValue, oldValue) => {
     }
 })
 
+const menuData = menu.getData()
 onMounted(() => {
     const content = document.getElementById('content')
     const firstChild = content?.firstElementChild as HTMLElement
     firstChild?.focus()
 })
-
 </script>
 
 <template>
     <Transition name="menu-animation">
-        <contextMenu v-if="menuStatus.active" class="topMenu"
-            :itemIndex="menuStatus.itemIndex" :data="menuData" v-model:topActive="menuStatus.active" :pos="menuPos">
+        <contextMenu v-if="menuStatus.active" class="topMenu" :itemIndex="menuStatus.itemIndex" :data="menuData"
+            v-model:topActive="menuStatus.active" :pos="menuPos">
         </contextMenu>
     </Transition>
-    <Transition :name="moveDirection">
-        <TransitionGroup tag="ul" name="drag" class="content" id="content" :key="currentTab" @scroll="handleScroll">
-            <li class="contentItem" v-for="(item, itemIndex) in dataModel.getTag(currentTab)?.items" :key="item.id"
-                tabindex="0" draggable="true" @dragenter.self.prevent="dragEnter" @dragleave.self="dragLeave"
-                @dragover.prevent @dragstart="dragStart($event, itemIndex)" @drop.prevent="dragDrop($event, itemIndex)"
-                @keydown="handleKeyDown($event, itemIndex)" @click="handleClick(itemIndex)"
-                @contextmenu.prevent="handleMenuClick($event, itemIndex)">
-                <span class="text">{{ item.text }}</span>
-            </li>
-        </TransitionGroup>
-    </Transition>
+    <div class="contentContainer">
+        <Transition :name="moveDirection">
+            <TransitionGroup tag="ul" name="drag" class="content" id="content" :key="currentTab" @scroll="handleScroll">
+                <li class="contentItem" v-for="(item, itemIndex) in dataModel.getTag(currentTab)?.items" :key="item.id"
+                    tabindex="0" draggable="true" @dragenter.self.prevent="dragEnter" @dragleave.self="dragLeave"
+                    @dragover.prevent @dragstart="dragStart($event, itemIndex)"
+                    @drop.prevent="dragDrop($event, itemIndex)" @keydown="handleKeyDown($event, itemIndex)"
+                    @click="handleClick(itemIndex)" @contextmenu.prevent="handleMenuClick($event, itemIndex)">
+                    <span class="text">{{ item.text }}</span>
+                </li>
+            </TransitionGroup>
+        </Transition>
+    </div>
 </template>
 
 <style lang="scss" scoped>
+div.contentContainer {
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: row;
+}
+
 ul.content {
-    height: calc(100% - 40px);
     padding: 5px 15px;
     margin: 0 5px;
     overflow-y: auto;

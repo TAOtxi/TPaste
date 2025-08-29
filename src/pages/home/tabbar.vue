@@ -3,9 +3,9 @@ import contextMenu from '@/components/contextMenu.vue'
 import { useEventListener } from '@/utils/function'
 import { getDataModelInstance } from '@/model/data';
 import storeModel from '@/model/store';
-import { inject, onMounted, nextTick, computed } from 'vue'
+import { inject, onMounted, nextTick, computed, markRaw } from 'vue'
 import type { WritableComputedRef } from 'vue'
-import { useMenu, type MenuItemInterface } from '@/model/menu'
+import { useMenu, Menu } from '@/model/menu'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
@@ -106,10 +106,10 @@ async function dragDrop(e: DragEvent, targetTag: number) {
 
 import { Add, RunLeft, Edit, Delete } from '@icon-park/vue-next'
 const { menuStatus, menuPos, handleMenuClick } = useMenu('#window', '#window')
-const menuData: MenuItemInterface[] = [
-    { name: computed(() => t('tab.menu.addTag')), leftIcon: Add, handler: addTag, },
+const menu = new Menu([
+    { text: computed(() => t('tab.menu.addTag')), leftIcon: markRaw(Add), action: addTag, },
     {
-        name: computed(() => t('tab.menu.moveTotheFarLeft')), leftIcon: RunLeft, handler: (headIndex: number) => {
+        text: computed(() => t('tab.menu.moveTotheFarLeft')), leftIcon: markRaw(RunLeft), action: (headIndex: number) => {
             if (headIndex === 0) {
                 return
             }
@@ -119,9 +119,9 @@ const menuData: MenuItemInterface[] = [
             }
         },
     },
-    { name: computed(() => t('tab.menu.renameTag')), leftIcon: Edit, handler: (headIndex: number) => { setEditable(headIndex, true) }, },
+    { text: computed(() => t('tab.menu.renameTag')), leftIcon: markRaw(Edit), action: (headIndex: number) => { setEditable(headIndex, true) }, },
     {
-        name: computed(() => t('tab.menu.deleteTag')), leftIcon: Delete, handler: (headIndex: number) => {
+        text: computed(() => t('tab.menu.deleteTag')), leftIcon: markRaw(Delete), action: (headIndex: number) => {
             const tabbar = document.getElementById('tabbar') as HTMLElement
             const tab = document.querySelector(`#tabbar > li:nth-child(${headIndex + 1})`) as HTMLElement
 
@@ -133,7 +133,7 @@ const menuData: MenuItemInterface[] = [
             }
         },
     },
-]
+])
 
 async function addTag(headIndex: number) {
     dataModel.addTag(t('tab.menu.newTag'), headIndex + 1)
@@ -182,6 +182,7 @@ function handleTransitionEnd(e: TransitionEvent, headIndex: number) {
     })
 }
 
+const menuData = menu.getData()
 const tagList = computed(() => dataModel.getData().map(item => ({
     tag: item.tag,
     tagId: item.tagId,
@@ -209,6 +210,7 @@ const tagList = computed(() => dataModel.getData().map(item => ({
 <style lang="scss" scoped>
 .tabbar {
     display: flex;
+    flex: 0 0 auto;
     flex-direction: row;
     align-items: center;
     overflow-x: scroll;

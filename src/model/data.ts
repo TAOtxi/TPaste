@@ -4,7 +4,7 @@ import type { Reactive } from 'vue'
 
 const MAX_LEN: number = 500
 
-interface DataInterface {
+interface IData {
     tagId: string,
     tag: string,
     items: {
@@ -14,7 +14,7 @@ interface DataInterface {
     }[]
 }
 
-const data: DataInterface[] = [
+const data: IData[] = [
     {
         tagId: '0',
         tag: '最近',
@@ -188,8 +188,8 @@ const data: DataInterface[] = [
 ]
 
 class DataModel {
-    private data: Reactive<DataInterface[]>
-    constructor(data: DataInterface[]) {
+    private data: Reactive<IData[]>
+    constructor(data: IData[]) {
         this.data = reactive(data)
     }
 

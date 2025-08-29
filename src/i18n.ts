@@ -2,7 +2,7 @@ import { createI18n } from 'vue-i18n'
 import { getConfigModelInstance } from '@/model/config'
 
 const configModel = getConfigModelInstance()
-const language = configModel.getConfig('language')
+const language = configModel.getConfig('Language')
 
 const i18n = createI18n({
     legacy: false,
@@ -33,7 +33,8 @@ const i18n = createI18n({
                 importData: '导入数据',
                 exportData: '导出数据',
                 items: '条',
-                day: '天'
+                day: '天',
+                hideTitle: '隐藏标题'
             },
             content: {
                 menu: {
@@ -68,7 +69,8 @@ const i18n = createI18n({
                 importData: 'Import Data',
                 exportData: 'Export Data',
                 items: 'Items',
-                day: 'Day'
+                day: 'Day',
+                hideTitle: 'Hide Title'
             },
             content: {
                 menu: {

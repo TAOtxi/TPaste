@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ref, onMounted, inject, computed, useTemplateRef } from 'vue'
 import type { Ref } from 'vue'
-import { MenuItem, buildData } from '@/model/menu'
+import { MenuItem, type IReturnItem } from '@/model/menu'
 import type { MenuItemInterface } from '@/model/menu'
 
 const props = defineProps({
     data: {
-        type: [Array<Array<Ref<MenuItemInterface>>>, Array<Ref<MenuItemInterface>>,
-        Array<Array<MenuItemInterface>>, Array<MenuItemInterface>, null],
+        type: [Array<Array<IReturnItem>>, null],
+
         default: null
     },
     itemIndex: {
@@ -26,17 +26,12 @@ const topActive = defineModel('topActive', {
     required: true
 })
 
-const menu: {
-    menu: Ref<MenuItem>,
-    subMenu: MenuItemInterface[] | MenuItemInterface[][] | Ref<MenuItemInterface>[] | Ref<MenuItemInterface>[][] | null | undefined
-}[][] | null = buildData(props.data)
-
 
 function handleClick(e: MouseEvent, item: MenuItem) {
-    if (item.disabled || item.isSubMenu) {
+    if (item.disabled || item.hasSubMenu) {
         return
     }
-    item.handler?.(props.itemIndex)
+    item.action?.(props.itemIndex)
     topActive.value = false
 }
 
@@ -56,7 +51,7 @@ const subMenuPos = ref({
 })
 
 function handleMouseEnter(e: MouseEvent, item: MenuItem) {
-    if (item.disabled || !item.isSubMenu) {
+    if (item.disabled || !item.hasSubMenu) {
         return
     }
     const element = e.target as HTMLElement
@@ -87,7 +82,7 @@ onMounted(() => {
     const width = menuRef.value.offsetWidth
     const height = menuRef.value.offsetHeight
 
-    if (pos.x + width > props.pos.rightBound && pos.x - width >= props.pos.leftBound) {
+    if (pos.x + width > props.pos.rightBound && props.pos.right - width >= props.pos.leftBound) {
         pos.x = props.pos.right - width
     }
     if (pos.y + height > props.pos.bottomBound) {
@@ -111,18 +106,18 @@ onMounted(() => {
 
 <template>
     <ul ref="menuRef" class="menu" @click.stop @mousemove="handleMove" @wheel.stop>
-        <div class="block" v-for="block in menu">
-            <li :class="['menuItem', { 'disabled': item.menu.value.disabled }]" v-for="item in block"
-                @click="handleClick($event, item.menu.value)" @mouseenter="handleMouseEnter($event, item.menu.value)"
+        <div class="block" v-for="block in props.data">
+            <li :class="['menuItem', { 'disabled': item.menu.disabled }]" v-for="item in block"
+                @click="handleClick($event, item.menu)" @mouseenter="handleMouseEnter($event, item.menu)"
                 @mouseleave="subMenuActive = false">
                 <div class="label">
-                    <component :is="item.menu.value.leftIcon" class="leftIcon" :size="15" />
-                    <span class="text">{{ item.menu.value.name }}</span>
+                    <component :is="item.menu.leftIcon" class="leftIcon" :size="15" />
+                    <span class="text">{{ item.menu.text }}</span>
                 </div>
-                <component :is="item.menu.value.rightIcon" class="rightIcon" :size="15"
-                    v-show="item.menu.value.beSelected || item.menu.value.isSubMenu" />
+                <component :is="item.menu.rightIcon" class="rightIcon" :size="15"
+                    v-show="item.menu.beSelected || item.subMenu" />
                 <Transition name="menu-animation">
-                    <context-menu class="subMenu" v-if="subMenuActive && item.menu.value.isSubMenu" :data="item.subMenu"
+                    <context-menu class="subMenu" v-if="subMenuActive && item.subMenu" :data="item.subMenu"
                         :itemIndex="props.itemIndex" v-model:topActive="topActive" :pos="subMenuPos">
                     </context-menu>
                 </Transition>

@@ -33,10 +33,10 @@ currentWindow.onResized(({ payload: size }) => {
 }).then()
 
 listen(TauriEvent.WINDOW_BLUR, async () => {
-    // close Menu when dragging
     const closeMenuFunc = storeModel.getFromType('closeMenu')
     // closeMenuFunc?.map(item => item.value())
 
+    // close Menu when dragging
     const isFocus = await currentWindow.isFocused()
     if (isFocus) return
     // currentWindow.hide()
@@ -67,7 +67,6 @@ await getCurrentWindow().setContentProtected(true);
 const app = createApp(App)
 app.use(i18n)
 app.mount('#app')
-
 
 
 

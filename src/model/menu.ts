@@ -1,4 +1,4 @@
-import { computed, isRef, nextTick, onMounted, onUnmounted, ref, unref } from 'vue'
+import { computed, isRef, markRaw, nextTick, onMounted, onUnmounted, reactive, ref, unref } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import storeModel from '@/model/store';
 import { Pic, Right, CheckSmall, Bookmark, BookOpen, Level, DifferenceSet } from '@icon-park/vue-next'
@@ -10,48 +10,61 @@ function getRandomIcon() {
     return icons[index]
 }
 
-interface MenuItemInterface {
-    name: string | Ref<string>
+interface IMenuItem {
+    id?: string | number,
+    text: string | Ref<string>
     leftIcon?: Icon | null
     rightIcon?: Icon | null
-    handler?: ((arg?: any) => void) | null
+    action?: ((arg?: any) => void) | null
     disabled?: boolean
     key?: string | null
     beSelected?: boolean
-    subMenu?: MenuItemInterface[][] | MenuItemInterface[] | Ref<MenuItemInterface>[] | Ref<MenuItemInterface>[][] | null
+    subMenu?: IMenuItem[] | IMenuItem[][] | null
 }
 
-class MenuItem implements MenuItemInterface {
-    name: string | Ref<string>
+class MenuItem implements IMenuItem {
+    text: string | Ref<string>
     leftIcon: Icon
     rightIcon: Icon
-    handler: ((arg?: any) => void) | null
+    action: ((arg?: any) => void) | null
     disabled: boolean
-    key: string | null
     beSelected: boolean
-    isSubMenu: boolean
+    hasSubMenu: boolean
 
-    constructor(item: MenuItemInterface) {
-        this.name = item.name
-        this.leftIcon = item.leftIcon ?? getRandomIcon()
-        this.key = item.key ?? null
-        this.handler = item.handler ?? null
+    constructor(item: IMenuItem) {
+        this.text = item.text
+        this.leftIcon = item.leftIcon ?? markRaw(getRandomIcon())
+        this.action = item.action ?? null
         this.beSelected = item.beSelected ?? false
 
-        this.isSubMenu = !!item.subMenu
+        this.hasSubMenu = !!item.subMenu
         if (item.rightIcon) {
             this.rightIcon = item.rightIcon
         }
-        else if (this.isSubMenu) {
-            this.rightIcon = Right
+        else if (this.hasSubMenu) {
+            this.rightIcon = markRaw(Right)
+
         }
         else {
-            this.rightIcon = CheckSmall
+            this.rightIcon = markRaw(CheckSmall)
         }
 
         // 如果是二级菜单就不禁用
         // 如果不是二级菜单且没带处理函数就禁用
-        this.disabled = item.disabled ?? (!this.isSubMenu && !this.handler);
+        this.disabled = item.disabled ?? (!this.hasSubMenu && !this.action);
+    }
+
+    setText(text: string) {
+        this.text = text
+    }
+    setAction(action: (arg?: any) => void) {
+        this.action = action
+    }
+    setDisabled(disabled: boolean) {
+        this.disabled = disabled
+    }
+    setBeSelected(beSelected: boolean) {
+        this.beSelected = beSelected
     }
 }
 
@@ -59,43 +72,71 @@ function is2dArray(arr: any): arr is any[][] {
     return Array.isArray(arr) && (arr.length !== 0 && arr.every(item => Array.isArray(item)))
 }
 
-function isMenuItemInterface(item: any): item is MenuItemInterface {
-    return typeof item.name === 'string' || isRef(item.name)
+function isMenuItemInterface(item: any): item is IMenuItem {
+    return typeof item.text === 'string' || isRef(item.text)
 }
 
-function buildData(data: MenuItemInterface[] | MenuItemInterface[][] | Ref<MenuItemInterface>[] |
-    Ref<MenuItemInterface>[][] | Ref<MenuItemInterface[]> | Ref<MenuItemInterface[][]> | null) {
-    // if (Array.) { }
-    if (is2dArray(data)) {
-        return data.map(block => block.map(item => {
-            if (isMenuItemInterface(item)) {
-                return { menu: computed(() => new MenuItem(item)), subMenu: item.subMenu }
-            }
-            if (isRef(item)) {
-                return { menu: computed(() => new MenuItem(item.value)), subMenu: item.value.subMenu }
-            }
-            console.warn('buildData 未处理的数据类型', item)
-            return null
-        }).filter(item => item !== null))
+interface IReturnItem {
+    id?: string | number,
+    menu: MenuItem
+    subMenu: IReturnItem[][] | null
+}
+
+class Menu {
+    private data: Ref<IReturnItem[][]> = ref([])
+    constructor(data: IMenuItem[] | IMenuItem[][] | null | undefined) {
+        const data_ = this.newMenu(data)
+        if (data_) {
+            this.data = ref(data_)
+        }
     }
-    if (Array.isArray(data)) {
-        return [data.map(item => {
-            if (isMenuItemInterface(item)) {
-                return { menu: computed(() => new MenuItem(item)), subMenu: item.subMenu }
-            }
-            if (isRef(item)) {
-                return { menu: computed(() => new MenuItem(item.value)), subMenu: item.value.subMenu }
-            }
-            console.warn('buildData 未处理的数据类型', item)
+
+    getMenu(id?: string | number) {
+        if (!this.data) {
             return null
-        }).filter(item => item !== null)]
+        }
+        for (const block of this.data.value) {
+            for (const item of block) {
+                if (item.id === id) {
+                    return item
+                }
+            }
+        }
     }
-    if (!data) {
+
+    getData() {
+        return this.data
+    }
+
+    newMenu(data:
+        IMenuItem[] | IMenuItem[][] | null | undefined): IReturnItem[][] | null {
+        if (is2dArray(data)) {
+            return data.map(block => block.map(item => {
+                if (isMenuItemInterface(item)) {
+                    return { id: item.id ?? crypto.randomUUID(), menu: new MenuItem(item), subMenu: this.newMenu(item.subMenu) }
+                }
+                console.warn('buildData 未处理的数据类型', item)
+                return null
+            }).filter(item => item !== null))
+        }
+        if (Array.isArray(data)) {
+            return [data.map(item => {
+                if (isMenuItemInterface(item)) {
+                    return { id: item.id ?? crypto.randomUUID(), menu: new MenuItem(item), subMenu: this.newMenu(item.subMenu) }
+                }
+                console.warn('buildData 未处理的数据类型', item)
+                return null
+            }).filter(item => item !== null)]
+        }
+        if (data === undefined) {
+            return null
+        }
+        console.warn('buildData 未处理的数据类型', data)
         return null
     }
-    console.warn('buildData 未处理的数据类型', data)
-    return null
 }
+
+
 
 function useMenu(stackingContext: string, boundElement: string) {
     const menuStatus = ref({
@@ -167,8 +208,29 @@ function useMenu(stackingContext: string, boundElement: string) {
 
 export {
     MenuItem,
-    buildData,
+    Menu,
     useMenu
 }
 
-export type { MenuItemInterface }
+export type { IMenuItem as MenuItemInterface, IReturnItem }
+
+// import { getDataModelInstance } from '@/model/data'
+// const dataModel = getDataModelInstance()
+
+// const c = ref(0)
+// const b = computed(() => dataModel.getData().map(
+//     (item, headIndex) => {console.log(1);return {
+//         name: item.tag, beSelected: headIndex === c.value,
+//         disabled: headIndex === c.value,
+//         handler: (itemIndex: number) => {
+//             const content = document.getElementById('content') as HTMLElement
+//             const item = content.querySelector(`#content > li:nth-child(${itemIndex + 1})`) as HTMLElement
+//             item.style.width = content.clientWidth - 30 + 'px'
+//             dataModel.moveItemToOtherTag(c.value, headIndex, itemIndex)
+//         }
+//     }}))
+// console.log(b.value)
+// c.value = 5
+// console.log(b.value)
+
+

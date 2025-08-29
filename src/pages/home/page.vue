@@ -18,7 +18,8 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 div.page {
-    height: calc(100% - 40px);
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
 }
 </style>

@@ -25,3 +25,5 @@ regex = "1.0"
 tauri = { version = "2.7.0", features = [ "tray-icon", "image-png" ] }
 tauri-plugin-log = "2"
 tauri-plugin-fs = { version = "2.4.1", features = ["watch"] }
+tauri-plugin-sql = { version = "2.0.0", features = ["sqlite"] }
+

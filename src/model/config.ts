@@ -4,19 +4,21 @@ import { exists, BaseDirectory, writeTextFile, readTextFile, watch, type WatchEv
 interface IConfig {
     AppWidth: number
     AppHeight: number
-    theme: string
-    historyMaxCount: number
-    expireDay: number
-    language: string
+    HideTitle: boolean
+    Theme: string
+    HistoryMaxCount: number
+    ExpireDay: number
+    Language: string
 }
 
 const defaultConfig: IConfig = {
     AppWidth: 357,
     AppHeight: 500,
-    theme: 'default',
-    historyMaxCount: 500,
-    expireDay: 14,
-    language: '简体中文',
+    HideTitle: false,
+    Theme: 'default',
+    HistoryMaxCount: 500,
+    ExpireDay: 14,
+    Language: '简体中文',
 }
 
 class ConfigModel {

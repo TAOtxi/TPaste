@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import selectButton from '@/components/selectButton.vue';
+import switchButton from '@/components/switchButton.vue';
 import clickButton from '@/components/clickButton.vue';
 import inputNumber from '@/components/inputNumber.vue'
 import { getStyleModelInstance } from '@/model/style'
@@ -12,12 +13,25 @@ const styleModel = getStyleModelInstance()
 const configModel = getConfigModelInstance()
 
 const config = {
-    theme: configModel.getConfig('theme'),
-    language: configModel.getConfig('language'),
-    historyMaxCount: configModel.getConfig('historyMaxCount'),
-    expireDay: configModel.getConfig('expireDay')
-
+    theme: configModel.getConfig('Theme'),
+    language: configModel.getConfig('Language'),
+    historyMaxCount: configModel.getConfig('HistoryMaxCount'),
+    expireDay: configModel.getConfig('ExpireDay'),
+    hideTitle: configModel.getConfig('HideTitle')
 }
+
+watch(config.hideTitle, (newValue) => {
+    console.log(111)
+    if (newValue) {
+        const header = document.querySelector('header') as HTMLElement
+        header.style.display = 'none'
+    } else {
+        const header = document.querySelector('header') as HTMLElement
+        header.style.display = 'block'
+    }
+})
+
+
 const themeList = computed(() => {
     return styleModel.getThemeList()
 })
@@ -63,6 +77,12 @@ const languageOptions = computed(() => {
             <div class="item">
                 <span>{{ t('setting.languageSetting') }}</span>
                 <selectButton :options="languageOptions" :value="config.language.value"></selectButton>
+            </div>
+        </div>
+        <div class="block">
+            <div class="item">
+                <span>{{ t('setting.hideTitle') }}</span>
+                <switchButton v-model:active="config.hideTitle.value"></switchButton>
             </div>
         </div>
         <div class="block">
